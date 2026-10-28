@@ -1,0 +1,13 @@
+---
+import LayoutBoda from "../layouts/LayoutBoda.astro";
+import SeccionNosotros from "../components/secciones/SeccionNosotros.astro";
+import { getContent } from "../data/content";
+
+export const prerender = false;
+
+const t = getContent("es");
+---
+
+<LayoutBoda lang="es" title={t.nav.nosotros}>
+  <SeccionNosotros lang="es" />
+</LayoutBoda>

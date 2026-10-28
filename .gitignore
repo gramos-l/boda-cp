@@ -26,3 +26,4 @@ pnpm-debug.log*
 .env.local
 .env*
 .claude/settings.local.json
+/fotos

@@ -42,3 +42,22 @@ export async function getGiftItems(lang: "es" | "en"): Promise<GiftItem[]> {
     return [];
   }
 }
+
+export interface Photo {
+  id: string;
+  url: string;
+  caption: string | null;
+}
+
+export async function getPhotos(): Promise<Photo[]> {
+  const sql = getDb();
+  if (!sql) return [];
+
+  try {
+    return (await sql`
+      select id, url, caption from photos order by position asc, created_at asc
+    `) as Photo[];
+  } catch {
+    return [];
+  }
+}

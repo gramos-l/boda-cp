@@ -93,6 +93,7 @@ export const content = {
     },
     nav: {
       home: "Inicio",
+      nosotros: "Nosotros",
       preboda: "Preboda",
       ceremonia: "Ceremonia",
       recepcion: "Recepción",
@@ -103,8 +104,8 @@ export const content = {
     hero: {
       couple: "Carmen & José María",
       place: "Iglesia del Santo Cristo de la Salud · Madrid",
-      dateConfirmed: false,
-      weddingDate: null as string | null,
+      dateConfirmed: true,
+      weddingDate: "2027-09-05T12:00:00+02:00" as string | null,
       datePendingText: "Fecha por confirmar",
       cta: "Confirmar asistencia",
       intro:
@@ -115,6 +116,12 @@ export const content = {
       hours: "Horas",
       minutes: "Min.",
       seconds: "Seg.",
+    },
+    nosotros: {
+      title: "Nuestra historia",
+      heading: "Nosotros",
+      body: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+      galleryEmpty: "Pronto añadiremos fotos nuestras aquí.",
     },
     preboda: {
       title: "La víspera",
@@ -190,6 +197,7 @@ export const content = {
     },
     nav: {
       home: "Home",
+      nosotros: "About us",
       preboda: "Pre-wedding",
       ceremonia: "Ceremony",
       recepcion: "Reception",
@@ -200,8 +208,8 @@ export const content = {
     hero: {
       couple: "Carmen & José María",
       place: "Iglesia del Santo Cristo de la Salud · Madrid",
-      dateConfirmed: false,
-      weddingDate: null as string | null,
+      dateConfirmed: true,
+      weddingDate: "2027-09-05T12:00:00+02:00" as string | null,
       datePendingText: "Date to be confirmed",
       cta: "RSVP",
       intro:
@@ -212,6 +220,12 @@ export const content = {
       hours: "Hours",
       minutes: "Min.",
       seconds: "Sec.",
+    },
+    nosotros: {
+      title: "Our story",
+      heading: "About us",
+      body: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+      galleryEmpty: "We'll add photos of us here soon.",
     },
     preboda: {
       title: "The eve",

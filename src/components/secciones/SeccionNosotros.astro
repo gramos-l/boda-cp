@@ -1,0 +1,36 @@
+---
+import { getContent, type Lang } from "../../data/content";
+import { getPhotos } from "../../lib/content";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = getContent(lang);
+const photos = await getPhotos();
+---
+
+<section class="mx-auto max-w-2xl px-5 py-16 border-t border-line text-center">
+  <p class="text-xs tracking-wider uppercase text-accent mb-2">{t.nosotros.title}</p>
+  <h2 class="font-display italic text-3xl text-ink mb-8">{t.nosotros.heading}</h2>
+
+  <p class="text-ink-soft max-w-xl mx-auto mb-12 text-left sm:text-center">{t.nosotros.body}</p>
+
+  {
+    photos.length > 0 ? (
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        {photos.map((photo) => (
+          <img
+            src={photo.url}
+            alt={photo.caption || t.nosotros.heading}
+            loading="lazy"
+            class="w-full aspect-square object-cover border border-line"
+          />
+        ))}
+      </div>
+    ) : (
+      <p class="text-xs tracking-wider uppercase text-ink-soft">{t.nosotros.galleryEmpty}</p>
+    )
+  }
+</section>
