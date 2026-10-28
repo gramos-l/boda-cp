@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { getSupabase } from "../../lib/supabase";
+import { getDb } from "../../lib/db";
 
 export const prerender = false;
 
@@ -18,22 +18,23 @@ export const POST: APIRoute = async ({ request }) => {
     return new Response(JSON.stringify({ error: "missing_fields" }), { status: 400 });
   }
 
-  const supabase = getSupabase();
-  if (!supabase) {
+  const sql = getDb();
+  if (!sql) {
     return new Response(JSON.stringify({ error: "storage_not_configured" }), { status: 503 });
   }
 
-  const { error } = await supabase.from("rsvps").insert({
-    lang: body.lang === "en" ? "en" : "es",
-    name,
-    attending,
-    bus: body.bus === "yes" || body.bus === "no" ? body.bus : null,
-    preboda: body.preboda === "yes" || body.preboda === "no" ? body.preboda : null,
-    allergies: typeof body.allergies === "string" ? body.allergies.trim() || null : null,
-    message: typeof body.message === "string" ? body.message.trim() || null : null,
-  });
+  const lang = body.lang === "en" ? "en" : "es";
+  const bus = body.bus === "yes" || body.bus === "no" ? body.bus : null;
+  const preboda = body.preboda === "yes" || body.preboda === "no" ? body.preboda : null;
+  const allergies = typeof body.allergies === "string" ? body.allergies.trim() || null : null;
+  const message = typeof body.message === "string" ? body.message.trim() || null : null;
 
-  if (error) {
+  try {
+    await sql`
+      insert into rsvps (lang, name, attending, bus, preboda, allergies, message)
+      values (${lang}, ${name}, ${attending}, ${bus}, ${preboda}, ${allergies}, ${message})
+    `;
+  } catch {
     return new Response(JSON.stringify({ error: "insert_failed" }), { status: 500 });
   }
 
