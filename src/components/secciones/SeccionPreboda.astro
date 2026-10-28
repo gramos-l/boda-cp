@@ -17,9 +17,17 @@ const status = overrides[`preboda_status_${lang}`] || t.preboda.status;
 const confirmed = Boolean(venue);
 ---
 
-<section class="mx-auto max-w-2xl px-5 py-16 border-t border-line text-center">
+<section class="mx-auto max-w-2xl min-h-[55vh] px-5 py-16 border-t border-line text-center flex flex-col items-center justify-center">
   <p class="text-xs tracking-wider uppercase text-accent mb-2">{t.preboda.title}</p>
   <h2 class="font-display italic text-3xl text-ink mb-6">{t.preboda.heading}</h2>
+
+  <svg viewBox="0 0 32 32" class="w-9 h-9 mb-6 text-accent" aria-hidden="true">
+    <mask id="preboda-moon">
+      <rect width="32" height="32" fill="white" />
+      <circle cx="21" cy="14" r="10" fill="black" />
+    </mask>
+    <circle cx="14" cy="16" r="10" fill="currentColor" mask="url(#preboda-moon)" />
+  </svg>
 
   {
     confirmed && (

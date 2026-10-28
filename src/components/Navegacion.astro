@@ -22,9 +22,12 @@ const currentPath = Astro.url.pathname;
 const pathWithoutLocale = currentPath.replace(/^\/en/, "") || "/";
 const esHref = pathWithoutLocale;
 const enHref = `/en${pathWithoutLocale === "/" ? "" : pathWithoutLocale}`;
+
+const menuLabel = lang === "en" ? "Menu" : "Menú";
+const closeLabel = lang === "en" ? "Close menu" : "Cerrar menú";
 ---
 
-<header class="border-b border-line">
+<header class="border-b border-line relative">
   <div class="mx-auto max-w-5xl px-5 py-4 flex items-center justify-between gap-4">
     <a href={prefix || "/"} class="font-display italic text-xl text-ink shrink-0">
       {t.hero.couple}
@@ -34,7 +37,45 @@ const enHref = `/en${pathWithoutLocale === "/" ? "" : pathWithoutLocale}`;
       {links.map((link) => <a href={link.href} class="hover:text-accent">{link.label}</a>)}
     </nav>
 
-    <div class="flex items-center gap-2 text-xs tracking-wider uppercase">
+    <div class="flex items-center gap-4">
+      <div class="hidden md:flex items-center gap-2 text-xs tracking-wider uppercase">
+        <a
+          href={esHref}
+          class={lang === "es" ? "text-ink font-semibold" : "text-ink-soft hover:text-accent"}
+        >
+          ES
+        </a>
+        <span class="text-line">/</span>
+        <a
+          href={enHref}
+          class={lang === "en" ? "text-ink font-semibold" : "text-ink-soft hover:text-accent"}
+        >
+          EN
+        </a>
+      </div>
+
+      <button
+        type="button"
+        id="nav-toggle"
+        aria-expanded="false"
+        aria-controls="nav-panel"
+        aria-label={menuLabel}
+        class="md:hidden flex flex-col justify-center gap-[5px] w-8 h-8 shrink-0"
+      >
+        <span class="block h-px w-6 bg-ink" />
+        <span class="block h-px w-6 bg-ink" />
+        <span class="block h-px w-6 bg-ink" />
+      </button>
+    </div>
+  </div>
+
+  <nav
+    id="nav-panel"
+    data-close-label={closeLabel}
+    class="md:hidden hidden flex-col gap-1 px-5 pb-6 text-sm tracking-wider uppercase text-ink-soft border-t border-line"
+  >
+    {links.map((link) => <a href={link.href} class="py-2 hover:text-accent">{link.label}</a>)}
+    <div class="flex items-center gap-2 pt-3 mt-2 border-t border-line text-xs">
       <a
         href={esHref}
         class={lang === "es" ? "text-ink font-semibold" : "text-ink-soft hover:text-accent"}
@@ -49,9 +90,39 @@ const enHref = `/en${pathWithoutLocale === "/" ? "" : pathWithoutLocale}`;
         EN
       </a>
     </div>
-  </div>
-
-  <nav class="md:hidden flex flex-wrap gap-x-4 gap-y-2 px-5 pb-4 text-xs tracking-wider uppercase text-ink-soft">
-    {links.map((link) => <a href={link.href} class="hover:text-accent">{link.label}</a>)}
   </nav>
 </header>
+
+<script>
+  function setupNavToggle() {
+    const toggle = document.getElementById("nav-toggle");
+    const panel = document.getElementById("nav-panel");
+    if (!toggle || !panel) return;
+
+    function close() {
+      panel?.classList.add("hidden");
+      panel?.classList.remove("flex");
+      toggle?.setAttribute("aria-expanded", "false");
+    }
+
+    function open() {
+      panel?.classList.remove("hidden");
+      panel?.classList.add("flex");
+      toggle?.setAttribute("aria-expanded", "true");
+    }
+
+    toggle.addEventListener("click", () => {
+      const expanded = toggle.getAttribute("aria-expanded") === "true";
+      expanded ? close() : open();
+    });
+
+    panel.querySelectorAll("a").forEach((link) => link.addEventListener("click", close));
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") close();
+    });
+  }
+
+  setupNavToggle();
+  document.addEventListener("astro:after-swap", setupNavToggle);
+</script>

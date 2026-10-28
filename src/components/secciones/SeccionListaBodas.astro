@@ -1,6 +1,7 @@
 ---
 import { getContent, type Lang } from "../../data/content";
 import { getOverrides, getGiftItems } from "../../lib/content";
+import type { GiftItem } from "../../data/content";
 
 interface Props {
   lang: Lang;
@@ -12,6 +13,16 @@ const overrides = await getOverrides();
 const dbGiftList = await getGiftItems(lang);
 const giftList = dbGiftList.length > 0 ? dbGiftList : t.listaBodas.giftList;
 const iban = overrides.iban || t.listaBodas.iban;
+
+const groups: Array<{ category: string; items: GiftItem[] }> = [];
+for (const item of giftList) {
+  const existing = groups.find((group) => group.category === item.category);
+  if (existing) {
+    existing.items.push(item);
+  } else {
+    groups.push({ category: item.category, items: [item] });
+  }
+}
 
 function formatPrice(price: number, currency: string) {
   if (price === 0) return "";
@@ -26,21 +37,25 @@ function formatPrice(price: number, currency: string) {
     <p class="text-ink-soft max-w-lg mx-auto">{t.listaBodas.body}</p>
   </div>
 
-  <ul class="flex flex-col divide-y divide-line border-y border-line mb-12">
+  <div class="flex flex-col gap-10 mb-12">
     {
-      giftList.map((item) => (
-        <li class="flex items-center justify-between gap-4 py-3">
-          <div>
-            <p class="text-[10px] tracking-wider uppercase text-ink-soft">{item.category}</p>
-            <p class="text-ink">{item.name}</p>
-          </div>
-          <span class="font-display italic text-accent whitespace-nowrap">
-            {formatPrice(item.price, t.listaBodas.currency)}
-          </span>
-        </li>
+      groups.map((group) => (
+        <div>
+          <p class="text-[11px] tracking-[0.15em] uppercase text-accent mb-3">{group.category}</p>
+          <ul class="flex flex-col divide-y divide-line border-y border-line">
+            {group.items.map((item) => (
+              <li class="flex items-baseline justify-between gap-4 py-3">
+                <p class="font-display italic text-lg text-ink">{item.name}</p>
+                <span class="text-sm text-ink-soft tabular-nums whitespace-nowrap">
+                  {formatPrice(item.price, t.listaBodas.currency)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       ))
     }
-  </ul>
+  </div>
 
   <div class="text-center">
     <p class="text-ink-soft mb-2">{t.listaBodas.ibanNote}</p>

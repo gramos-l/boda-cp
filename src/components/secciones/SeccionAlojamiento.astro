@@ -9,9 +9,15 @@ const { lang } = Astro.props;
 const t = getContent(lang);
 ---
 
-<section class="mx-auto max-w-2xl px-5 py-16 border-t border-line text-center">
+<section class="mx-auto max-w-2xl min-h-[55vh] px-5 py-16 border-t border-line text-center flex flex-col items-center justify-center">
   <p class="text-xs tracking-wider uppercase text-accent mb-2">{t.alojamiento.title}</p>
   <h2 class="font-display italic text-3xl text-ink mb-6">{t.alojamiento.heading}</h2>
+
+  <svg viewBox="0 0 32 32" class="w-9 h-9 mb-6 text-accent" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+    <path d="M6 28V14L16 6l10 8v14" />
+    <path d="M13 28v-9h6v9" />
+  </svg>
+
   <p class="text-ink-soft mb-4">{t.alojamiento.body}</p>
   <p class="text-xs tracking-wider uppercase text-ink-soft">{t.alojamiento.status}</p>
 </section>
