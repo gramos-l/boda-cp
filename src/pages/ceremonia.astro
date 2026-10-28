@@ -3,6 +3,8 @@ import LayoutBoda from "../layouts/LayoutBoda.astro";
 import SeccionCeremonia from "../components/secciones/SeccionCeremonia.astro";
 import { getContent } from "../data/content";
 
+export const prerender = false;
+
 const t = getContent("es");
 ---
 

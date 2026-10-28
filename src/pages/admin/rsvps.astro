@@ -1,0 +1,91 @@
+---
+import LayoutAdmin from "../../layouts/LayoutAdmin.astro";
+import { getDb } from "../../lib/db";
+
+export const prerender = false;
+
+const sql = getDb();
+const rsvps = sql
+  ? ((await sql`
+      select id, created_at, lang, name, attending, bus, preboda, allergies, message
+      from rsvps
+      order by created_at desc
+    `) as Array<{
+      id: string;
+      created_at: string;
+      lang: string;
+      name: string;
+      attending: string;
+      bus: string | null;
+      preboda: string | null;
+      allergies: string | null;
+      message: string | null;
+    }>)
+  : [];
+
+const attendingCount = rsvps.filter((r) => r.attending === "yes").length;
+
+function formatDate(iso: string) {
+  return new Date(iso).toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" });
+}
+
+function yesNo(value: string | null) {
+  if (value === "yes") return "Sí";
+  if (value === "no") return "No";
+  return "—";
+}
+---
+
+<LayoutAdmin title="RSVPs">
+  {
+    !sql && (
+      <p class="border border-line bg-surface text-ink-soft text-sm px-4 py-3 mb-8">
+        Base de datos no configurada todavía.
+      </p>
+    )
+  }
+
+  <p class="text-ink-soft mb-8">
+    {rsvps.length} respuestas recibidas · {attendingCount} asistirán.
+  </p>
+
+  <div class="overflow-x-auto border border-line">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="border-b border-line text-left">
+          <th class="px-3 py-2 text-[10px] tracking-wider uppercase text-ink-soft">Fecha</th>
+          <th class="px-3 py-2 text-[10px] tracking-wider uppercase text-ink-soft">Nombre</th>
+          <th class="px-3 py-2 text-[10px] tracking-wider uppercase text-ink-soft">Asiste</th>
+          <th class="px-3 py-2 text-[10px] tracking-wider uppercase text-ink-soft">Bus</th>
+          <th class="px-3 py-2 text-[10px] tracking-wider uppercase text-ink-soft">Preboda</th>
+          <th class="px-3 py-2 text-[10px] tracking-wider uppercase text-ink-soft">Alergias</th>
+          <th class="px-3 py-2 text-[10px] tracking-wider uppercase text-ink-soft">Mensaje</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          rsvps.map((r) => (
+            <tr class="border-b border-line last:border-0 align-top">
+              <td class="px-3 py-2 whitespace-nowrap text-ink-soft tabular-nums">{formatDate(r.created_at)}</td>
+              <td class="px-3 py-2 text-ink">{r.name}</td>
+              <td class="px-3 py-2">{yesNo(r.attending)}</td>
+              <td class="px-3 py-2">{yesNo(r.bus)}</td>
+              <td class="px-3 py-2">{yesNo(r.preboda)}</td>
+              <td class="px-3 py-2 text-ink-soft">{r.allergies || "—"}</td>
+              <td class="px-3 py-2 text-ink-soft max-w-xs">{r.message || "—"}</td>
+            </tr>
+          ))
+        }
+        {
+          rsvps.length === 0 && (
+            <tr>
+              <td colspan="7" class="px-3 py-6 text-center text-ink-soft">
+                Todavía no hay respuestas.
+              </td>
+            </tr>
+          )
+        }
+      </tbody>
+    </table>
+  </div>
+</LayoutAdmin>

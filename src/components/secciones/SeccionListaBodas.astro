@@ -1,5 +1,6 @@
 ---
 import { getContent, type Lang } from "../../data/content";
+import { getOverrides, getGiftItems } from "../../lib/content";
 
 interface Props {
   lang: Lang;
@@ -7,6 +8,10 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = getContent(lang);
+const overrides = await getOverrides();
+const dbGiftList = await getGiftItems(lang);
+const giftList = dbGiftList.length > 0 ? dbGiftList : t.listaBodas.giftList;
+const iban = overrides.iban || t.listaBodas.iban;
 
 function formatPrice(price: number, currency: string) {
   if (price === 0) return "";
@@ -23,7 +28,7 @@ function formatPrice(price: number, currency: string) {
 
   <ul class="flex flex-col divide-y divide-line border-y border-line mb-12">
     {
-      t.listaBodas.giftList.map((item) => (
+      giftList.map((item) => (
         <li class="flex items-center justify-between gap-4 py-3">
           <div>
             <p class="text-[10px] tracking-wider uppercase text-ink-soft">{item.category}</p>
@@ -39,6 +44,6 @@ function formatPrice(price: number, currency: string) {
 
   <div class="text-center">
     <p class="text-ink-soft mb-2">{t.listaBodas.ibanNote}</p>
-    <p class="font-display italic text-xl text-ink tabular-nums">{t.listaBodas.iban}</p>
+    <p class="font-display italic text-xl text-ink tabular-nums">{iban}</p>
   </div>
 </section>

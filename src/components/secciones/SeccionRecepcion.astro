@@ -1,5 +1,6 @@
 ---
 import { getContent, type Lang } from "../../data/content";
+import { getOverrides } from "../../lib/content";
 
 interface Props {
   lang: Lang;
@@ -7,11 +8,30 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = getContent(lang);
+const overrides = await getOverrides();
+
+const venue = overrides[`recepcion_venue_${lang}`] || "";
+const city = overrides[`recepcion_city_${lang}`] || "";
+const time = overrides.recepcion_time || "";
+const body = overrides[`recepcion_body_${lang}`] || t.recepcion.body;
+const status = overrides[`recepcion_status_${lang}`] || t.recepcion.status;
+const confirmed = Boolean(venue);
 ---
 
 <section class="mx-auto max-w-2xl px-5 py-16 border-t border-line text-center">
   <p class="text-xs tracking-wider uppercase text-accent mb-2">{t.recepcion.title}</p>
   <h2 class="font-display italic text-3xl text-ink mb-6">{t.recepcion.heading}</h2>
-  <p class="text-ink-soft mb-4">{t.recepcion.body}</p>
-  <p class="text-xs tracking-wider uppercase text-ink-soft">{t.recepcion.status}</p>
+
+  {
+    confirmed && (
+      <>
+        {time && <p class="text-sm tracking-wider uppercase text-ink-soft mb-1">{time}</p>}
+        <p class="font-display italic text-xl text-ink mb-1">{venue}</p>
+        {city && <p class="text-ink-soft mb-6">{city}</p>}
+      </>
+    )
+  }
+
+  <p class="text-ink-soft mb-4">{body}</p>
+  {!confirmed && <p class="text-xs tracking-wider uppercase text-ink-soft">{status}</p>}
 </section>

@@ -1,38 +1,36 @@
 ---
-import "../../styles/global.css";
+import LayoutAdmin from "../../layouts/LayoutAdmin.astro";
 
 export const prerender = false;
 ---
 
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Admin · Carmen & José María</title>
-  </head>
-  <body class="min-h-screen bg-paper text-ink">
-    <div class="mx-auto max-w-2xl px-5 py-16">
-      <div class="flex items-center justify-between mb-10">
-        <h1 class="font-display italic text-3xl">Panel de administración</h1>
-        <form method="POST" action="/api/admin/logout">
-          <button type="submit" class="text-xs tracking-wider uppercase text-ink-soft hover:text-accent">
-            Cerrar sesión
-          </button>
-        </form>
-      </div>
+<LayoutAdmin title="Panel de administración">
+  <p class="text-ink-soft mb-8">
+    Desde aquí podéis editar los detalles que todavía están pendientes (ceremonia, preboda, recepción e
+    IBAN), gestionar la lista de regalos y ver quién ha confirmado asistencia.
+  </p>
 
-      <p class="text-ink-soft mb-6">
-        Estás dentro. Esta primera versión del panel es solo el acceso protegido — todavía falta construir
-        los formularios para editar contenido (textos, hoteles, lista de regalos, IBAN) e imágenes.
-      </p>
-
-      <ul class="list-disc list-inside text-ink-soft space-y-1">
-        <li>Editar textos de cada sección (ES / EN)</li>
-        <li>Gestionar la lista de regalos</li>
-        <li>Subir imágenes (iglesia, mapas, fotos)</li>
-        <li>Ver respuestas del RSVP</li>
-      </ul>
-    </div>
-  </body>
-</html>
+  <div class="grid gap-4 sm:grid-cols-3">
+    <a
+      href="/admin/contenido"
+      class="block border border-line bg-surface p-6 hover:border-accent transition-colors"
+    >
+      <p class="font-display italic text-xl text-ink mb-2">Contenido</p>
+      <p class="text-sm text-ink-soft">Hora, lugar e IBAN de ceremonia, preboda y recepción.</p>
+    </a>
+    <a
+      href="/admin/lista-bodas"
+      class="block border border-line bg-surface p-6 hover:border-accent transition-colors"
+    >
+      <p class="font-display italic text-xl text-ink mb-2">Lista de bodas</p>
+      <p class="text-sm text-ink-soft">Añadir, editar o quitar regalos de la lista.</p>
+    </a>
+    <a
+      href="/admin/rsvps"
+      class="block border border-line bg-surface p-6 hover:border-accent transition-colors"
+    >
+      <p class="font-display italic text-xl text-ink mb-2">RSVPs</p>
+      <p class="text-sm text-ink-soft">Ver quién ha confirmado asistencia.</p>
+    </a>
+  </div>
+</LayoutAdmin>

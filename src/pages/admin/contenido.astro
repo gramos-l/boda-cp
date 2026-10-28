@@ -1,0 +1,242 @@
+---
+import LayoutAdmin from "../../layouts/LayoutAdmin.astro";
+import { getOverrides } from "../../lib/content";
+
+export const prerender = false;
+
+const overrides = await getOverrides();
+const saved = Astro.url.searchParams.get("saved") === "1";
+
+function val(key: string) {
+  return overrides[key] ?? "";
+}
+---
+
+<LayoutAdmin title="Contenido">
+  {
+    saved && (
+      <p class="border border-accent text-accent text-sm px-4 py-3 mb-8" role="status">
+        Guardado.
+      </p>
+    )
+  }
+
+  <p class="text-ink-soft mb-8">
+    Dejad un campo en blanco para que la web siga mostrando el texto "por confirmar" por defecto.
+  </p>
+
+  <form method="POST" action="/api/admin/content" class="flex flex-col gap-12">
+    <fieldset class="flex flex-col gap-4">
+      <legend class="font-display italic text-xl text-ink mb-2">Ceremonia</legend>
+      <label class="flex flex-col gap-1">
+        <span class="text-xs tracking-wider uppercase text-ink-soft">Hora (ej. 13:00 h)</span>
+        <input
+          type="text"
+          name="ceremonia_time"
+          value={val("ceremonia_time")}
+          class="border border-line bg-surface px-3 py-2 text-ink focus:outline-accent"
+        />
+      </label>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <label class="flex flex-col gap-1">
+          <span class="text-xs tracking-wider uppercase text-ink-soft">Texto (ES)</span>
+          <textarea
+            name="ceremonia_body_es"
+            rows={3}
+            class="border border-line bg-surface px-3 py-2 text-ink focus:outline-accent"
+          >{val("ceremonia_body_es")}</textarea>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-xs tracking-wider uppercase text-ink-soft">Texto (EN)</span>
+          <textarea
+            name="ceremonia_body_en"
+            rows={3}
+            class="border border-line bg-surface px-3 py-2 text-ink focus:outline-accent"
+          >{val("ceremonia_body_en")}</textarea>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class="flex flex-col gap-4 border-t border-line pt-10">
+      <legend class="font-display italic text-xl text-ink mb-2">Preboda</legend>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <label class="flex flex-col gap-1">
+          <span class="text-xs tracking-wider uppercase text-ink-soft">Lugar (ES)</span>
+          <input
+            type="text"
+            name="preboda_venue_es"
+            value={val("preboda_venue_es")}
+            class="border border-line bg-surface px-3 py-2 text-ink focus:outline-accent"
+          />
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-xs tracking-wider uppercase text-ink-soft">Lugar (EN)</span>
+          <input
+            type="text"
+            name="preboda_venue_en"
+            value={val("preboda_venue_en")}
+            class="border border-line bg-surface px-3 py-2 text-ink focus:outline-accent"
+          />
+        </label>
+      </div>
+      <label class="flex flex-col gap-1">
+        <span class="text-xs tracking-wider uppercase text-ink-soft">Hora</span>
+        <input
+          type="text"
+          name="preboda_time"
+          value={val("preboda_time")}
+          class="border border-line bg-surface px-3 py-2 text-ink focus:outline-accent"
+        />
+      </label>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <label class="flex flex-col gap-1">
+          <span class="text-xs tracking-wider uppercase text-ink-soft">Texto (ES)</span>
+          <textarea
+            name="preboda_body_es"
+            rows={3}
+            class="border border-line bg-surface px-3 py-2 text-ink focus:outline-accent"
+          >{val("preboda_body_es")}</textarea>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-xs tracking-wider uppercase text-ink-soft">Texto (EN)</span>
+          <textarea
+            name="preboda_body_en"
+            rows={3}
+            class="border border-line bg-surface px-3 py-2 text-ink focus:outline-accent"
+          >{val("preboda_body_en")}</textarea>
+        </label>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <label class="flex flex-col gap-1">
+          <span class="text-xs tracking-wider uppercase text-ink-soft">Estado (ES)</span>
+          <input
+            type="text"
+            name="preboda_status_es"
+            value={val("preboda_status_es")}
+            class="border border-line bg-surface px-3 py-2 text-ink focus:outline-accent"
+          />
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-xs tracking-wider uppercase text-ink-soft">Estado (EN)</span>
+          <input
+            type="text"
+            name="preboda_status_en"
+            value={val("preboda_status_en")}
+            class="border border-line bg-surface px-3 py-2 text-ink focus:outline-accent"
+          />
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class="flex flex-col gap-4 border-t border-line pt-10">
+      <legend class="font-display italic text-xl text-ink mb-2">Recepción</legend>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <label class="flex flex-col gap-1">
+          <span class="text-xs tracking-wider uppercase text-ink-soft">Lugar (ES)</span>
+          <input
+            type="text"
+            name="recepcion_venue_es"
+            value={val("recepcion_venue_es")}
+            class="border border-line bg-surface px-3 py-2 text-ink focus:outline-accent"
+          />
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-xs tracking-wider uppercase text-ink-soft">Lugar (EN)</span>
+          <input
+            type="text"
+            name="recepcion_venue_en"
+            value={val("recepcion_venue_en")}
+            class="border border-line bg-surface px-3 py-2 text-ink focus:outline-accent"
+          />
+        </label>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <label class="flex flex-col gap-1">
+          <span class="text-xs tracking-wider uppercase text-ink-soft">Ciudad (ES)</span>
+          <input
+            type="text"
+            name="recepcion_city_es"
+            value={val("recepcion_city_es")}
+            class="border border-line bg-surface px-3 py-2 text-ink focus:outline-accent"
+          />
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-xs tracking-wider uppercase text-ink-soft">Ciudad (EN)</span>
+          <input
+            type="text"
+            name="recepcion_city_en"
+            value={val("recepcion_city_en")}
+            class="border border-line bg-surface px-3 py-2 text-ink focus:outline-accent"
+          />
+        </label>
+      </div>
+      <label class="flex flex-col gap-1">
+        <span class="text-xs tracking-wider uppercase text-ink-soft">Horario</span>
+        <input
+          type="text"
+          name="recepcion_time"
+          value={val("recepcion_time")}
+          class="border border-line bg-surface px-3 py-2 text-ink focus:outline-accent"
+        />
+      </label>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <label class="flex flex-col gap-1">
+          <span class="text-xs tracking-wider uppercase text-ink-soft">Texto (ES)</span>
+          <textarea
+            name="recepcion_body_es"
+            rows={3}
+            class="border border-line bg-surface px-3 py-2 text-ink focus:outline-accent"
+          >{val("recepcion_body_es")}</textarea>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-xs tracking-wider uppercase text-ink-soft">Texto (EN)</span>
+          <textarea
+            name="recepcion_body_en"
+            rows={3}
+            class="border border-line bg-surface px-3 py-2 text-ink focus:outline-accent"
+          >{val("recepcion_body_en")}</textarea>
+        </label>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <label class="flex flex-col gap-1">
+          <span class="text-xs tracking-wider uppercase text-ink-soft">Estado (ES)</span>
+          <input
+            type="text"
+            name="recepcion_status_es"
+            value={val("recepcion_status_es")}
+            class="border border-line bg-surface px-3 py-2 text-ink focus:outline-accent"
+          />
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-xs tracking-wider uppercase text-ink-soft">Estado (EN)</span>
+          <input
+            type="text"
+            name="recepcion_status_en"
+            value={val("recepcion_status_en")}
+            class="border border-line bg-surface px-3 py-2 text-ink focus:outline-accent"
+          />
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class="flex flex-col gap-4 border-t border-line pt-10">
+      <legend class="font-display italic text-xl text-ink mb-2">Lista de bodas</legend>
+      <label class="flex flex-col gap-1">
+        <span class="text-xs tracking-wider uppercase text-ink-soft">IBAN</span>
+        <input
+          type="text"
+          name="iban"
+          value={val("iban")}
+          class="border border-line bg-surface px-3 py-2 text-ink focus:outline-accent tabular-nums"
+        />
+      </label>
+    </fieldset>
+
+    <button
+      type="submit"
+      class="self-start border border-accent text-accent uppercase text-xs tracking-wider px-8 py-3 hover:bg-accent hover:text-surface transition-colors"
+    >
+      Guardar
+    </button>
+  </form>
+</LayoutAdmin>

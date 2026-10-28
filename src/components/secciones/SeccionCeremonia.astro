@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import { getContent, type Lang } from "../../data/content";
+import { getOverrides } from "../../lib/content";
 import iglesiaCeremonia from "../../assets/iglesia-ceremonia.png";
 
 interface Props {
@@ -9,6 +10,9 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = getContent(lang);
+const overrides = await getOverrides();
+const time = overrides.ceremonia_time || t.ceremonia.time;
+const body = overrides[`ceremonia_body_${lang}`] || t.ceremonia.body;
 const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.ceremonia.mapQuery)}`;
 ---
 
@@ -24,11 +28,11 @@ const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURICom
     loading="eager"
   />
 
-  <p class="text-sm tracking-wider uppercase text-ink-soft mb-1">{t.ceremonia.time}</p>
+  <p class="text-sm tracking-wider uppercase text-ink-soft mb-1">{time}</p>
   <p class="font-display italic text-xl text-ink mb-1">{t.ceremonia.venue}</p>
   <p class="text-ink-soft mb-6">{t.ceremonia.city}</p>
 
-  <p class="text-ink-soft max-w-lg mx-auto mb-6">{t.ceremonia.body}</p>
+  <p class="text-ink-soft max-w-lg mx-auto mb-6">{body}</p>
 
   <a
     href={mapsHref}

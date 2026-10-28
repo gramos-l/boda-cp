@@ -1,5 +1,6 @@
 ---
 import { getContent, type Lang } from "../../data/content";
+import { getOverrides } from "../../lib/content";
 
 interface Props {
   lang: Lang;
@@ -7,11 +8,28 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = getContent(lang);
+const overrides = await getOverrides();
+
+const venue = overrides[`preboda_venue_${lang}`] || "";
+const time = overrides.preboda_time || "";
+const body = overrides[`preboda_body_${lang}`] || t.preboda.body;
+const status = overrides[`preboda_status_${lang}`] || t.preboda.status;
+const confirmed = Boolean(venue);
 ---
 
 <section class="mx-auto max-w-2xl px-5 py-16 border-t border-line text-center">
   <p class="text-xs tracking-wider uppercase text-accent mb-2">{t.preboda.title}</p>
   <h2 class="font-display italic text-3xl text-ink mb-6">{t.preboda.heading}</h2>
-  <p class="text-ink-soft mb-4">{t.preboda.body}</p>
-  <p class="text-xs tracking-wider uppercase text-ink-soft">{t.preboda.status}</p>
+
+  {
+    confirmed && (
+      <>
+        {time && <p class="text-sm tracking-wider uppercase text-ink-soft mb-1">{time}</p>}
+        <p class="font-display italic text-xl text-ink mb-6">{venue}</p>
+      </>
+    )
+  }
+
+  <p class="text-ink-soft mb-4">{body}</p>
+  {!confirmed && <p class="text-xs tracking-wider uppercase text-ink-soft">{status}</p>}
 </section>
