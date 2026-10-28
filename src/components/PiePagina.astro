@@ -1,0 +1,20 @@
+---
+import { getContent, type Lang } from "../data/content";
+import { contactEmail } from "../data/content";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = getContent(lang);
+---
+
+<footer class="border-t border-line mt-16">
+  <div class="mx-auto max-w-5xl px-5 py-12 text-center">
+    <p class="font-display italic text-xl text-ink mb-3">{t.footer.signature}</p>
+    <p class="text-sm text-ink-soft">
+      {t.footer.contactLabel} <a href={`mailto:${contactEmail}`} class="underline hover:text-accent">{contactEmail}</a>
+    </p>
+  </div>
+</footer>

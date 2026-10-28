@@ -1,0 +1,11 @@
+---
+import LayoutBoda from "../layouts/LayoutBoda.astro";
+import SeccionConfirmar from "../components/secciones/SeccionConfirmar.astro";
+import { getContent } from "../data/content";
+
+const t = getContent("es");
+---
+
+<LayoutBoda lang="es" title={t.nav.confirmar}>
+  <SeccionConfirmar lang="es" />
+</LayoutBoda>

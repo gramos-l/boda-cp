@@ -1,0 +1,44 @@
+---
+import { getContent, type Lang } from "../../data/content";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = getContent(lang);
+
+function formatPrice(price: number, currency: string) {
+  if (price === 0) return "";
+  return `${price.toLocaleString(lang === "en" ? "en-GB" : "es-ES")} ${currency}`;
+}
+---
+
+<section class="mx-auto max-w-2xl px-5 py-16 border-t border-line">
+  <div class="text-center mb-10">
+    <p class="text-xs tracking-wider uppercase text-accent mb-2">{t.listaBodas.title}</p>
+    <h2 class="font-display italic text-3xl text-ink mb-4">{t.listaBodas.heading}</h2>
+    <p class="text-ink-soft max-w-lg mx-auto">{t.listaBodas.body}</p>
+  </div>
+
+  <ul class="flex flex-col divide-y divide-line border-y border-line mb-12">
+    {
+      t.listaBodas.giftList.map((item) => (
+        <li class="flex items-center justify-between gap-4 py-3">
+          <div>
+            <p class="text-[10px] tracking-wider uppercase text-ink-soft">{item.category}</p>
+            <p class="text-ink">{item.name}</p>
+          </div>
+          <span class="font-display italic text-accent whitespace-nowrap">
+            {formatPrice(item.price, t.listaBodas.currency)}
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="text-center">
+    <p class="text-ink-soft mb-2">{t.listaBodas.ibanNote}</p>
+    <p class="font-display italic text-xl text-ink tabular-nums">{t.listaBodas.iban}</p>
+  </div>
+</section>

@@ -1,0 +1,11 @@
+---
+import LayoutBoda from "../../layouts/LayoutBoda.astro";
+import SeccionPreboda from "../../components/secciones/SeccionPreboda.astro";
+import { getContent } from "../../data/content";
+
+const t = getContent("en");
+---
+
+<LayoutBoda lang="en" title={t.nav.preboda}>
+  <SeccionPreboda lang="en" />
+</LayoutBoda>

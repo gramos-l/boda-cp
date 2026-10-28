@@ -1,0 +1,17 @@
+---
+import { getContent, type Lang } from "../../data/content";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = getContent(lang);
+---
+
+<section class="mx-auto max-w-2xl px-5 py-16 border-t border-line text-center">
+  <p class="text-xs tracking-wider uppercase text-accent mb-2">{t.preboda.title}</p>
+  <h2 class="font-display italic text-3xl text-ink mb-6">{t.preboda.heading}</h2>
+  <p class="text-ink-soft mb-4">{t.preboda.body}</p>
+  <p class="text-xs tracking-wider uppercase text-ink-soft">{t.preboda.status}</p>
+</section>
