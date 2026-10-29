@@ -1,6 +1,7 @@
 ---
 import { getContent, type Lang } from "../../data/content";
 import { getPhotos, getOverrides } from "../../lib/content";
+import CarruselFotos from "../CarruselFotos.tsx";
 
 interface Props {
   lang: Lang;
@@ -21,15 +22,8 @@ const body = overrides[`nosotros_body_${lang}`] || t.nosotros.body;
 
   {
     photos.length > 0 ? (
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        {photos.map((photo) => (
-          <img
-            src={photo.url}
-            alt={photo.caption || t.nosotros.heading}
-            loading="lazy"
-            class="w-full aspect-square object-cover border border-line"
-          />
-        ))}
+      <div class="max-w-sm mx-auto">
+        <CarruselFotos client:load photos={photos} />
       </div>
     ) : (
       <p class="text-xs tracking-wider uppercase text-ink-soft">{t.nosotros.galleryEmpty}</p>
