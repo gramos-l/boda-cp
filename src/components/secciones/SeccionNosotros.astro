@@ -1,6 +1,6 @@
 ---
 import { getContent, type Lang } from "../../data/content";
-import { getPhotos } from "../../lib/content";
+import { getPhotos, getOverrides } from "../../lib/content";
 
 interface Props {
   lang: Lang;
@@ -9,13 +9,15 @@ interface Props {
 const { lang } = Astro.props;
 const t = getContent(lang);
 const photos = await getPhotos();
+const overrides = await getOverrides();
+const body = overrides[`nosotros_body_${lang}`] || t.nosotros.body;
 ---
 
 <section class="mx-auto max-w-2xl px-5 py-16 border-t border-line text-center">
   <p class="text-xs tracking-wider uppercase text-accent mb-2">{t.nosotros.title}</p>
   <h2 class="font-display italic text-3xl text-ink mb-8">{t.nosotros.heading}</h2>
 
-  <p class="text-ink-soft max-w-xl mx-auto mb-12 text-left sm:text-center">{t.nosotros.body}</p>
+  <p class="text-ink-soft max-w-xl mx-auto mb-12 text-left sm:text-center whitespace-pre-line">{body}</p>
 
   {
     photos.length > 0 ? (

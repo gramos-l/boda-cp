@@ -4,6 +4,8 @@ import { getDb } from "../../../lib/db";
 export const prerender = false;
 
 const KEYS = [
+  "nosotros_body_es",
+  "nosotros_body_en",
   "ceremonia_time",
   "ceremonia_body_es",
   "ceremonia_body_en",

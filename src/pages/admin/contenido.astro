@@ -27,6 +27,28 @@ function val(key: string) {
 
   <form method="POST" action="/api/admin/content" class="flex flex-col gap-12">
     <fieldset class="flex flex-col gap-4">
+      <legend class="font-display italic text-xl text-ink mb-2">Nosotros</legend>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <label class="flex flex-col gap-1">
+          <span class="text-xs tracking-wider uppercase text-ink-soft">Vuestra historia (ES)</span>
+          <textarea
+            name="nosotros_body_es"
+            rows={6}
+            class="border border-line bg-surface px-3 py-2 text-ink focus:outline-accent"
+          >{val("nosotros_body_es")}</textarea>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-xs tracking-wider uppercase text-ink-soft">Vuestra historia (EN)</span>
+          <textarea
+            name="nosotros_body_en"
+            rows={6}
+            class="border border-line bg-surface px-3 py-2 text-ink focus:outline-accent"
+          >{val("nosotros_body_en")}</textarea>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class="flex flex-col gap-4 border-t border-line pt-10">
       <legend class="font-display italic text-xl text-ink mb-2">Ceremonia</legend>
       <label class="flex flex-col gap-1">
         <span class="text-xs tracking-wider uppercase text-ink-soft">Hora (ej. 13:00 h)</span>
