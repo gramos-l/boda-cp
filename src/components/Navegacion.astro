@@ -1,5 +1,6 @@
 ---
 import { getContent, type Lang } from "../data/content";
+import { sections } from "../data/sections";
 
 interface Props {
   lang: Lang;
@@ -9,33 +10,32 @@ const { lang } = Astro.props;
 const t = getContent(lang);
 const prefix = lang === "en" ? "/en" : "";
 
-const links = [
-  { href: `${prefix}/nosotros`, label: t.nav.nosotros },
-  { href: `${prefix}/preboda`, label: t.nav.preboda },
-  { href: `${prefix}/ceremonia`, label: t.nav.ceremonia },
-  { href: `${prefix}/recepcion`, label: t.nav.recepcion },
-  { href: `${prefix}/alojamiento`, label: t.nav.alojamiento },
-  { href: `${prefix}/lista-bodas`, label: t.nav.listaBodas },
-  { href: `${prefix}/confirmar`, label: t.nav.confirmar },
-];
+const links = sections
+  .filter((section) => section.inMenu)
+  .map((section) => ({ id: section.id, href: `${prefix}#${section.id}`, label: t.nav[section.navLabelKey] }));
 
-const currentPath = Astro.url.pathname;
-const pathWithoutLocale = currentPath.replace(/^\/en/, "") || "/";
-const esHref = pathWithoutLocale;
-const enHref = `/en${pathWithoutLocale === "/" ? "" : pathWithoutLocale}`;
+// Las dos versiones de idioma son dos páginas largas independientes (/ y /en);
+// cambiar de idioma lleva a la misma ancla dentro de la otra página.
+const currentHash = Astro.url.hash || "";
+const esHref = `/${currentHash}`;
+const enHref = `/en${currentHash}`;
 
 const menuLabel = lang === "en" ? "Menu" : "Menú";
 const closeLabel = lang === "en" ? "Close menu" : "Cerrar menú";
 ---
 
-<header class="border-b border-line relative">
+<header class="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur-sm">
   <div class="mx-auto max-w-6xl px-5 py-4 flex items-center justify-between gap-4">
-    <a href={prefix || "/"} class="font-display italic text-xl text-ink shrink-0">
+    <a href={`${prefix}#inicio`} class="font-display italic text-xl text-ink shrink-0">
       {t.hero.couple}
     </a>
 
     <nav class="hidden lg:flex items-center gap-5 text-xs tracking-wider uppercase text-ink-soft">
-      {links.map((link) => <a href={link.href} class="hover:text-accent whitespace-nowrap">{link.label}</a>)}
+      {links.map((link) => (
+        <a href={link.href} data-nav-link data-section-id={link.id} class="hover:text-accent whitespace-nowrap transition-colors">
+          {link.label}
+        </a>
+      ))}
     </nav>
 
     <div class="flex items-center gap-4">
@@ -75,7 +75,11 @@ const closeLabel = lang === "en" ? "Close menu" : "Cerrar menú";
     data-close-label={closeLabel}
     class="lg:hidden hidden flex-col gap-1 px-5 pb-6 text-sm tracking-wider uppercase text-ink-soft border-t border-line"
   >
-    {links.map((link) => <a href={link.href} class="py-2 hover:text-accent">{link.label}</a>)}
+    {links.map((link) => (
+      <a href={link.href} data-nav-link data-section-id={link.id} class="py-2 hover:text-accent transition-colors">
+        {link.label}
+      </a>
+    ))}
     <div class="flex items-center gap-2 pt-3 mt-2 border-t border-line text-xs">
       <a
         href={esHref}
@@ -126,4 +130,42 @@ const closeLabel = lang === "en" ? "Close menu" : "Cerrar menú";
 
   setupNavToggle();
   document.addEventListener("astro:after-swap", setupNavToggle);
+
+  function setupActiveSectionHighlight() {
+    const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-nav-link]"));
+    if (navLinks.length === 0) return;
+
+    const sections = navLinks
+      .map((link) => link.dataset.sectionId)
+      .filter((id, i, arr): id is string => Boolean(id) && arr.indexOf(id) === i)
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (sections.length === 0) return;
+
+    function setActive(id: string) {
+      for (const link of navLinks) {
+        const isActive = link.dataset.sectionId === id;
+        link.classList.toggle("text-ink", isActive);
+        link.classList.toggle("font-semibold", isActive);
+        if (isActive) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      }
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((entry) => entry.isIntersecting);
+        if (visible.length === 0) return;
+        const topMost = visible.reduce((a, b) => (a.boundingClientRect.top <= b.boundingClientRect.top ? a : b));
+        if (topMost.target.id) setActive(topMost.target.id);
+      },
+      { rootMargin: "-45% 0px -45% 0px", threshold: 0 },
+    );
+
+    sections.forEach((section) => observer.observe(section));
+  }
+
+  setupActiveSectionHighlight();
+  document.addEventListener("astro:after-swap", setupActiveSectionHighlight);
 </script>

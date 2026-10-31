@@ -1,8 +1,26 @@
 ---
 import LayoutBoda from "../layouts/LayoutBoda.astro";
 import SeccionHero from "../components/secciones/SeccionHero.astro";
+import SeccionNosotros from "../components/secciones/SeccionNosotros.astro";
+import SeccionPreboda from "../components/secciones/SeccionPreboda.astro";
+import SeccionCeremonia from "../components/secciones/SeccionCeremonia.astro";
+import SeccionRecepcion from "../components/secciones/SeccionRecepcion.astro";
+import SeccionAlojamiento from "../components/secciones/SeccionAlojamiento.astro";
+import SeccionListaBodas from "../components/secciones/SeccionListaBodas.astro";
+import SeccionConfirmar from "../components/secciones/SeccionConfirmar.astro";
+
+// Varias secciones leen contenido editable (overrides, fotos, regalos) de la
+// base de datos en cada petición, así que la página no se puede pre-renderizar.
+export const prerender = false;
 ---
 
 <LayoutBoda lang="es">
   <SeccionHero lang="es" />
+  <SeccionNosotros lang="es" />
+  <SeccionPreboda lang="es" />
+  <SeccionCeremonia lang="es" />
+  <SeccionRecepcion lang="es" />
+  <SeccionAlojamiento lang="es" />
+  <SeccionListaBodas lang="es" />
+  <SeccionConfirmar lang="es" />
 </LayoutBoda>
