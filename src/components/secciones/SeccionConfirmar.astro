@@ -10,20 +10,44 @@ const { lang } = Astro.props;
 const t = getContent(lang);
 ---
 
-<section id="confirmar" class="mx-auto max-w-xl min-h-[100svh] px-5 py-16 border-t border-line flex flex-col justify-center">
-  <div class="text-center mb-10">
-    <p class="text-xs tracking-wider uppercase text-accent mb-2">{t.confirmar.title}</p>
-    <h2 class="font-display italic text-3xl text-ink mb-4">{t.confirmar.heading}</h2>
-    <p class="text-ink-soft">{t.confirmar.body}</p>
+<section id="confirmar" class="parallax-section min-h-[100svh] py-16 border-t border-line flex flex-col justify-center">
+  <div class="parallax-bg-wrap" aria-hidden="true">
+    <img
+      src="/recursos_fotos/foto_1.jpg"
+      alt=""
+      class="parallax-bg-img"
+      data-parallax-speed="bg"
+      loading="lazy"
+      decoding="async"
+      width="1200"
+      height="1500"
+    />
   </div>
+  <div class="parallax-scrim" aria-hidden="true"></div>
 
-  <FormularioConfirmacion
-    client:load
-    lang={lang}
-    fields={t.confirmar.fields}
-    successText={t.confirmar.success}
-    errorText={t.confirmar.error}
-  />
+  <div class="parallax-content mx-auto max-w-xl px-5">
+    <div class="text-center mb-10">
+      <div data-reveal="subtitle">
+        <p class="fluid-small tracking-wider uppercase text-accent mb-2">{t.confirmar.title}</p>
+      </div>
+      <div data-reveal="title">
+        <h2 class="parallax-title font-display italic text-ink mb-4" data-parallax-speed="title">{t.confirmar.heading}</h2>
+      </div>
+      <div data-reveal="text">
+        <p class="parallax-text text-ink-soft" data-parallax-speed="text">{t.confirmar.body}</p>
+      </div>
+    </div>
 
-  <p class="text-center text-xs text-ink-soft mt-8">{t.confirmar.afterNote}</p>
+    <div data-reveal="text" style="--reveal-delay: 120ms">
+      <FormularioConfirmacion
+        client:load
+        lang={lang}
+        fields={t.confirmar.fields}
+        successText={t.confirmar.success}
+        errorText={t.confirmar.error}
+      />
+    </div>
+
+    <p class="text-center fluid-small text-ink-soft mt-8">{t.confirmar.afterNote}</p>
+  </div>
 </section>

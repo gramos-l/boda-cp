@@ -60,3 +60,235 @@ body {
   color: var(--color-ink);
   font-family: var(--font-body);
 }
+
+/* ---------- Tipografía fluida ---------- */
+/* En capa "base": Tailwind mete sus utilidades en @layer utilities, que
+   siempre gana sobre cualquier CSS sin capa aunque tenga menos especificidad.
+   Metiendo estas reglas en @layer base, una utilidad explícita como text-xs
+   (usada en etiquetas pequeñas, botones, nav...) sigue ganando como se
+   espera, y estos tamaños fluidos solo actúan de valor por defecto. */
+
+@layer base {
+  main h1 {
+    font-size: clamp(3rem, 8vw + 1rem, 7rem);
+    line-height: 1.05;
+  }
+
+  main h2 {
+    font-size: clamp(2.25rem, 5vw + 1rem, 4.5rem);
+    line-height: 1.1;
+  }
+
+  main h3 {
+    font-size: clamp(1.5rem, 3vw + 0.5rem, 2.25rem);
+    line-height: 1.2;
+  }
+
+  main p {
+    font-size: clamp(1.0625rem, 0.9vw + 0.85rem, 1.25rem);
+    line-height: 1.6;
+  }
+}
+
+.fluid-prose {
+  max-width: 60ch;
+}
+
+.fluid-small {
+  font-size: clamp(0.875rem, 0.5vw + 0.75rem, 1rem);
+}
+
+/* ---------- Parallax: variables de velocidad ---------- */
+/* Desplazamiento total de cada capa a lo largo de su paso por la pantalla. */
+
+:root {
+  --parallax-bg: 10%;
+  --parallax-title: 4%;
+  --parallax-text: 2%;
+  --parallax-deco: 18%;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --parallax-bg: 6%;
+    --parallax-text: 1.2%;
+    --parallax-title: 2.4%;
+    --parallax-deco: 10.8%;
+  }
+}
+
+/* ---------- Parallax: estructura de capas ---------- */
+
+.parallax-section {
+  position: relative;
+  overflow: hidden;
+}
+
+.parallax-bg-wrap {
+  position: absolute;
+  inset: -10% 0;
+  height: 120%;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.parallax-bg-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Vela de la paleta del sitio sobre la foto, para mantener la identidad
+   visual y garantizar contraste WCAG AA del texto que va encima. */
+.parallax-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-paper) 82%, transparent) 0%,
+    color-mix(in srgb, var(--color-paper) 92%, transparent) 55%,
+    var(--color-paper) 100%
+  );
+}
+
+.parallax-content {
+  position: relative;
+  z-index: 2;
+}
+
+/* ---------- Parallax: movimiento (navegadores con soporte) ---------- */
+
+@supports (animation-timeline: view()) {
+  .parallax-bg-img,
+  .parallax-title,
+  .parallax-text,
+  .parallax-deco,
+  .parallax-milestone {
+    animation-timeline: view();
+    animation-range: cover 0% cover 100%;
+    animation-fill-mode: both;
+    will-change: transform;
+  }
+
+  .parallax-bg-img {
+    animation-name: parallax-move-bg;
+  }
+
+  .parallax-title {
+    animation-name: parallax-move-title;
+  }
+
+  .parallax-text {
+    animation-name: parallax-move-text;
+  }
+
+  .parallax-deco {
+    animation-name: parallax-move-deco;
+  }
+
+  .parallax-milestone {
+    animation-name: parallax-move-milestone;
+  }
+
+  @keyframes parallax-move-bg {
+    from {
+      transform: translate3d(0, calc(var(--parallax-bg) * -1), 0);
+    }
+    to {
+      transform: translate3d(0, var(--parallax-bg), 0);
+    }
+  }
+
+  @keyframes parallax-move-title {
+    from {
+      transform: translate3d(0, var(--parallax-title), 0);
+    }
+    to {
+      transform: translate3d(0, calc(var(--parallax-title) * -1), 0);
+    }
+  }
+
+  @keyframes parallax-move-text {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(0, var(--parallax-text), 0);
+    }
+  }
+
+  @keyframes parallax-move-deco {
+    from {
+      transform: translate3d(0, calc(var(--parallax-deco) * -1), 0);
+    }
+    to {
+      transform: translate3d(0, var(--parallax-deco), 0);
+    }
+  }
+
+  @keyframes parallax-move-milestone {
+    from {
+      transform: translate3d(0, calc(var(--parallax-bg) * -1.4), 0);
+    }
+    to {
+      transform: translate3d(0, calc(var(--parallax-bg) * 1.4), 0);
+    }
+  }
+}
+
+/* ---------- Aparición al entrar en pantalla (una sola vez) ---------- */
+/* El toggle de la clase "is-visible" lo hace un IntersectionObserver en
+   src/scripts/motion.ts; aquí solo se define la transición. */
+
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 900ms ease-out,
+    transform 900ms ease-out;
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+[data-reveal="subtitle"] {
+  transition-duration: 800ms;
+}
+
+[data-reveal="text"] {
+  transition-duration: 700ms;
+}
+
+[data-reveal="image"] {
+  transform: scale(1.04);
+  transition:
+    opacity 1100ms ease-out,
+    transform 1100ms ease-out;
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+[data-reveal="image"].is-visible {
+  transform: scale(1);
+}
+
+/* ---------- prefers-reduced-motion: sin parallax ni animaciones ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .parallax-bg-img,
+  .parallax-title,
+  .parallax-text,
+  .parallax-deco,
+  .parallax-milestone {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

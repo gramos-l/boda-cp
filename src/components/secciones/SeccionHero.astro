@@ -11,23 +11,47 @@ const t = getContent(lang);
 const prefix = lang === "en" ? "/en" : "";
 ---
 
-<section id="inicio" class="mx-auto max-w-3xl min-h-[100svh] px-5 py-20 text-center flex flex-col items-center justify-center gap-6">
-  <h1 class="font-display italic text-5xl md:text-6xl text-ink text-balance">{t.hero.couple}</h1>
-  <p class="text-sm tracking-wider uppercase text-ink-soft">{t.hero.place}</p>
+<section id="inicio" class="parallax-section min-h-[100svh] px-5 py-20 flex flex-col items-center justify-center text-center">
+  <div class="parallax-bg-wrap" aria-hidden="true">
+    <img
+      src="/recursos_fotos/fondo_hero.jpg"
+      alt=""
+      class="parallax-bg-img"
+      data-parallax-speed="bg"
+      loading="eager"
+      decoding="async"
+      width="1920"
+      height="1400"
+    />
+  </div>
+  <div class="parallax-scrim" aria-hidden="true"></div>
 
-  <ContadorCuentaAtras
-    client:load
-    targetDate={t.hero.weddingDate}
-    pendingText={t.hero.datePendingText}
-    labels={t.countdown}
-  />
+  <div class="parallax-content mx-auto max-w-3xl flex flex-col items-center gap-6">
+    <div data-reveal="title">
+      <h1 class="parallax-title font-display italic text-ink text-balance" data-parallax-speed="title">
+        {t.hero.couple}
+      </h1>
+    </div>
+    <div data-reveal="subtitle" style="--reveal-delay: 150ms">
+      <p class="fluid-small tracking-wider uppercase text-ink-soft">{t.hero.place}</p>
+    </div>
 
-  <a
-    href={`${prefix}#confirmar`}
-    class="mt-4 border border-accent text-accent uppercase text-xs tracking-wider px-8 py-3 hover:bg-accent hover:text-surface transition-colors"
-  >
-    {t.hero.cta}
-  </a>
+    <ContadorCuentaAtras
+      client:load
+      targetDate={t.hero.weddingDate}
+      pendingText={t.hero.datePendingText}
+      labels={t.countdown}
+    />
 
-  <p class="max-w-xl text-ink-soft mt-6">{t.hero.intro}</p>
+    <a
+      href={`${prefix}#confirmar`}
+      class="mt-4 border border-accent text-accent uppercase text-xs tracking-wider px-8 py-3 hover:bg-accent hover:text-surface transition-colors"
+    >
+      {t.hero.cta}
+    </a>
+
+    <div data-reveal="text">
+      <p class="parallax-text fluid-prose text-ink-soft mt-6" data-parallax-speed="text">{t.hero.intro}</p>
+    </div>
+  </div>
 </section>

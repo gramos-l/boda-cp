@@ -35,5 +35,8 @@ const pageTitle = title ? `${title} · ${t.hero.couple}` : t.meta.title;
       <slot />
     </main>
     <PiePagina lang={lang} />
+    <script>
+      import "../scripts/motion.ts";
+    </script>
   </body>
 </html>

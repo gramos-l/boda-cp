@@ -9,15 +9,45 @@ const { lang } = Astro.props;
 const t = getContent(lang);
 ---
 
-<section id="alojamiento" class="mx-auto max-w-2xl min-h-[80svh] px-5 py-16 border-t border-line text-center flex flex-col items-center justify-center">
-  <p class="text-xs tracking-wider uppercase text-accent mb-2">{t.alojamiento.title}</p>
-  <h2 class="font-display italic text-3xl text-ink mb-6">{t.alojamiento.heading}</h2>
+<section id="alojamiento" class="parallax-section min-h-[80svh] py-16 border-t border-line flex flex-col items-center justify-center">
+  <div class="parallax-bg-wrap" aria-hidden="true">
+    <img
+      src="/recursos_fotos/fondo_alojamiento.jpg"
+      alt=""
+      class="parallax-bg-img"
+      data-parallax-speed="bg"
+      loading="lazy"
+      decoding="async"
+      width="1920"
+      height="1200"
+    />
+  </div>
+  <div class="parallax-scrim" aria-hidden="true"></div>
 
-  <svg viewBox="0 0 32 32" class="w-9 h-9 mb-6 text-accent" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
-    <path d="M6 28V14L16 6l10 8v14" />
-    <path d="M13 28v-9h6v9" />
-  </svg>
+  <div class="parallax-content mx-auto max-w-2xl px-5 text-center flex flex-col items-center">
+    <div data-reveal="subtitle">
+      <p class="fluid-small tracking-wider uppercase text-accent mb-2">{t.alojamiento.title}</p>
+    </div>
+    <div data-reveal="title">
+      <h2 class="parallax-title font-display italic text-ink mb-6" data-parallax-speed="title">{t.alojamiento.heading}</h2>
+    </div>
 
-  <p class="text-ink-soft mb-4">{t.alojamiento.body}</p>
-  <p class="text-xs tracking-wider uppercase text-ink-soft">{t.alojamiento.status}</p>
+    <svg
+      viewBox="0 0 32 32"
+      class="parallax-deco w-9 h-9 mb-6 text-accent"
+      data-parallax-speed="deco"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.3"
+      aria-hidden="true"
+    >
+      <path d="M6 28V14L16 6l10 8v14" />
+      <path d="M13 28v-9h6v9" />
+    </svg>
+
+    <div data-reveal="text">
+      <p class="parallax-text text-ink-soft mb-4" data-parallax-speed="text">{t.alojamiento.body}</p>
+    </div>
+    <p class="fluid-small tracking-wider uppercase text-ink-soft">{t.alojamiento.status}</p>
+  </div>
 </section>

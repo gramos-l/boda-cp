@@ -17,27 +17,49 @@ const status = overrides[`preboda_status_${lang}`] || t.preboda.status;
 const confirmed = Boolean(venue);
 ---
 
-<section id="preboda" class="mx-auto max-w-2xl min-h-[80svh] px-5 py-16 border-t border-line text-center flex flex-col items-center justify-center">
-  <p class="text-xs tracking-wider uppercase text-accent mb-2">{t.preboda.title}</p>
-  <h2 class="font-display italic text-3xl text-ink mb-6">{t.preboda.heading}</h2>
+<section id="preboda" class="parallax-section min-h-[80svh] py-16 border-t border-line flex flex-col items-center justify-center">
+  <div class="parallax-bg-wrap" aria-hidden="true">
+    <img
+      src="/recursos_fotos/fondo_preboda.jpg"
+      alt=""
+      class="parallax-bg-img"
+      data-parallax-speed="bg"
+      loading="lazy"
+      decoding="async"
+      width="1920"
+      height="1200"
+    />
+  </div>
+  <div class="parallax-scrim" aria-hidden="true"></div>
 
-  <svg viewBox="0 0 32 32" class="w-9 h-9 mb-6 text-accent" aria-hidden="true">
-    <mask id="preboda-moon">
-      <rect width="32" height="32" fill="white" />
-      <circle cx="21" cy="14" r="10" fill="black" />
-    </mask>
-    <circle cx="14" cy="16" r="10" fill="currentColor" mask="url(#preboda-moon)" />
-  </svg>
+  <div class="parallax-content mx-auto max-w-2xl px-5 text-center flex flex-col items-center">
+    <div data-reveal="subtitle">
+      <p class="fluid-small tracking-wider uppercase text-accent mb-2">{t.preboda.title}</p>
+    </div>
+    <div data-reveal="title">
+      <h2 class="parallax-title font-display italic text-ink mb-6" data-parallax-speed="title">{t.preboda.heading}</h2>
+    </div>
 
-  {
-    confirmed && (
-      <>
-        {time && <p class="text-sm tracking-wider uppercase text-ink-soft mb-1">{time}</p>}
-        <p class="font-display italic text-xl text-ink mb-6">{venue}</p>
-      </>
-    )
-  }
+    <svg viewBox="0 0 32 32" class="parallax-deco w-9 h-9 mb-6 text-accent" data-parallax-speed="deco" aria-hidden="true">
+      <mask id="preboda-moon">
+        <rect width="32" height="32" fill="white" />
+        <circle cx="21" cy="14" r="10" fill="black" />
+      </mask>
+      <circle cx="14" cy="16" r="10" fill="currentColor" mask="url(#preboda-moon)" />
+    </svg>
 
-  <p class="text-ink-soft mb-4">{body}</p>
-  {!confirmed && <p class="text-xs tracking-wider uppercase text-ink-soft">{status}</p>}
+    {
+      confirmed && (
+        <div data-reveal="subtitle">
+          {time && <p class="fluid-small tracking-wider uppercase text-ink-soft mb-1">{time}</p>}
+          <p class="font-display italic text-xl text-ink mb-6">{venue}</p>
+        </div>
+      )
+    }
+
+    <div data-reveal="text">
+      <p class="parallax-text text-ink-soft mb-4" data-parallax-speed="text">{body}</p>
+    </div>
+    {!confirmed && <p class="fluid-small tracking-wider uppercase text-ink-soft">{status}</p>}
+  </div>
 </section>
