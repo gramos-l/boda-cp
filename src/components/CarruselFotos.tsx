@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
 
 interface Photo {
   id: string;
@@ -11,40 +12,73 @@ interface Props {
 }
 
 export default function CarruselFotos({ photos }: Props) {
-  const trackRef = useRef<HTMLDivElement>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [index, setIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const indexRef = useRef(0);
   indexRef.current = index;
 
+  const [dragOffset, setDragOffset] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const dragOffsetRef = useRef(0);
+  const draggedRef = useRef(false);
+  const dragCleanupRef = useRef<(() => void) | null>(null);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    return () => dragCleanupRef.current?.();
+  }, []);
+
   function goTo(next: number) {
     const clamped = Math.max(0, Math.min(photos.length - 1, next));
-    const track = trackRef.current;
-    if (track) {
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      track.scrollTo({ left: clamped * track.clientWidth, behavior: reducedMotion ? "auto" : "smooth" });
-    }
     setIndex(clamped);
   }
 
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
+  // Dragging is tracked with window-level listeners (not setPointerCapture) so the
+  // browser's own click synthesis on the photo button is left untouched.
+  function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+    if (photos.length <= 1 || (event.pointerType === "mouse" && event.button !== 0)) return;
+    const pointerId = event.pointerId;
+    const startX = event.clientX;
+    draggedRef.current = false;
+    dragOffsetRef.current = 0;
+    setDragging(true);
 
-    let frame: number | null = null;
-    function onScroll() {
-      if (frame !== null) return;
-      frame = requestAnimationFrame(() => {
-        frame = null;
-        if (!track) return;
-        setIndex(Math.round(track.scrollLeft / track.clientWidth));
-      });
+    function onMove(e: PointerEvent) {
+      if (e.pointerId !== pointerId) return;
+      const delta = e.clientX - startX;
+      if (Math.abs(delta) > 4) draggedRef.current = true;
+      dragOffsetRef.current = delta;
+      setDragOffset(delta);
     }
 
-    track.addEventListener("scroll", onScroll, { passive: true });
-    return () => track.removeEventListener("scroll", onScroll);
-  }, []);
+    function onUp(e: PointerEvent) {
+      if (e.pointerId !== pointerId) return;
+      cleanup();
+      setDragging(false);
+      const width = wrapperRef.current?.clientWidth || 1;
+      const threshold = width * 0.2;
+      const finalOffset = dragOffsetRef.current;
+      if (finalOffset < -threshold) goTo(indexRef.current + 1);
+      else if (finalOffset > threshold) goTo(indexRef.current - 1);
+      dragOffsetRef.current = 0;
+      setDragOffset(0);
+    }
+
+    function cleanup() {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      dragCleanupRef.current = null;
+    }
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+    dragCleanupRef.current = cleanup;
+  }
 
   useEffect(() => {
     if (!lightboxOpen) return;
@@ -62,29 +96,45 @@ export default function CarruselFotos({ photos }: Props) {
 
   if (photos.length === 0) return null;
 
+  const wrapperWidth = wrapperRef.current?.clientWidth || 1;
+  const translatePercent = -index * 100 - (dragOffset / wrapperWidth) * 100;
+
   return (
     <div className="relative">
       <div
-        ref={trackRef}
-        className="flex overflow-x-auto snap-x snap-mandatory scroll-smooth [&::-webkit-scrollbar]:hidden"
-        style={{ scrollbarWidth: "none" }}
+        ref={wrapperRef}
+        className="overflow-hidden select-none touch-pan-y"
+        onPointerDown={handlePointerDown}
       >
-        {photos.map((photo) => (
-          <div key={photo.id} className="shrink-0 w-full snap-start">
-            <button
-              type="button"
-              onClick={() => setLightboxOpen(true)}
-              className="block w-full cursor-zoom-in"
-              aria-label="Ver foto en grande"
-            >
-              <img
-                src={photo.url}
-                alt={photo.caption || ""}
-                className="w-full aspect-[3/4] object-cover border border-line"
-              />
-            </button>
-          </div>
-        ))}
+        <div
+          className="flex"
+          style={{
+            transform: `translateX(${translatePercent}%)`,
+            transition: dragging || reducedMotion ? "none" : "transform 300ms ease-out",
+          }}
+        >
+          {photos.map((photo, i) => (
+            <div key={photo.id} className="shrink-0 w-full">
+              <button
+                type="button"
+                onClick={() => {
+                  if (!draggedRef.current) setLightboxOpen(true);
+                }}
+                className="block w-full cursor-zoom-in"
+                aria-label="Ver foto en grande"
+              >
+                <img
+                  src={photo.url}
+                  alt={photo.caption || ""}
+                  loading={i === 0 ? "eager" : "lazy"}
+                  decoding="async"
+                  draggable={false}
+                  className="w-full aspect-[3/4] object-cover border border-line"
+                />
+              </button>
+            </div>
+          ))}
+        </div>
       </div>
 
       {photos.length > 1 && (
