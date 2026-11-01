@@ -122,6 +122,14 @@ body {
 .parallax-section {
   position: relative;
   overflow: hidden;
+  /* Con 8 secciones animando a la vez en una página larga, el navegador
+     tiene que recalcular estilo/pintura de todas aunque estén fuera de
+     pantalla. content-visibility:auto le dice que se salte ese trabajo
+     para las secciones lejos del viewport, que es lo que iba dando la
+     sensación de scroll a trompicones. contain-intrinsic-size evita que
+     la página salte de alto mientras una sección está "saltada". */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 100vh;
 }
 
 .parallax-bg-wrap {

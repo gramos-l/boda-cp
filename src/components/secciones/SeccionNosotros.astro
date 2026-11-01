@@ -1,7 +1,6 @@
 ---
 import { getContent, type Lang } from "../../data/content";
 import { getPhotos, getOverrides } from "../../lib/content";
-import CarruselFotos from "../CarruselFotos.tsx";
 
 interface Props {
   lang: Lang;
@@ -12,9 +11,14 @@ const t = getContent(lang);
 const photos = await getPhotos();
 const overrides = await getOverrides();
 const body = overrides[`nosotros_body_${lang}`] || t.nosotros.body;
+
+// Hasta 3 escalones de retraso en la aparición, como en el resto de la web.
+function staggerDelay(index: number) {
+  return `${Math.min(index, 2) * 120}ms`;
+}
 ---
 
-<section id="nosotros" class="mx-auto max-w-2xl min-h-[100svh] px-5 py-16 border-t border-line text-center flex flex-col justify-center">
+<section id="nosotros" class="mx-auto max-w-3xl min-h-[100svh] px-5 py-16 border-t border-line text-center flex flex-col justify-center">
   <div data-reveal="subtitle">
     <p class="fluid-small tracking-wider uppercase text-accent mb-2">{t.nosotros.title}</p>
   </div>
@@ -30,10 +34,26 @@ const body = overrides[`nosotros_body_${lang}`] || t.nosotros.body;
 
   {
     photos.length > 0 ? (
-      <div class="max-w-sm mx-auto" data-reveal="image">
-        <div class="parallax-milestone" data-parallax-speed="milestone">
-          <CarruselFotos client:load photos={photos} />
-        </div>
+      <div class="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-y-14">
+        {photos.map((photo, i) => (
+          <div
+            class={`overflow-hidden ${photos.length % 2 === 1 && i === photos.length - 1 ? "col-span-2 max-w-sm mx-auto w-full" : ""}`}
+            data-reveal="image"
+            style={`--reveal-delay: ${staggerDelay(i)}`}
+          >
+            <div class="parallax-milestone" data-parallax-speed="milestone">
+              <img
+                src={photo.url}
+                alt={photo.caption || ""}
+                width={600}
+                height={800}
+                loading={i === 0 ? "eager" : "lazy"}
+                decoding="async"
+                class="w-full aspect-[3/4] object-cover border border-line"
+              />
+            </div>
+          </div>
+        ))}
       </div>
     ) : (
       <p class="fluid-small tracking-wider uppercase text-ink-soft">{t.nosotros.galleryEmpty}</p>
