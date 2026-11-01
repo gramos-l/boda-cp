@@ -8,55 +8,50 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = getContent(lang);
-const photos = await getPhotos();
+const allPhotos = await getPhotos();
+const photos = allPhotos.slice(0, 6);
 const overrides = await getOverrides();
 const body = overrides[`nosotros_body_${lang}`] || t.nosotros.body;
-
-// Hasta 3 escalones de retraso en la aparición, como en el resto de la web.
-function staggerDelay(index: number) {
-  return `${Math.min(index, 2) * 120}ms`;
-}
 ---
 
-<section id="nosotros" class="mx-auto max-w-3xl min-h-[100svh] px-5 py-16 border-t border-line text-center flex flex-col justify-center">
-  <div data-reveal="subtitle">
-    <p class="fluid-small tracking-wider uppercase text-accent mb-2">{t.nosotros.title}</p>
-  </div>
-  <div data-reveal="title">
-    <h2 class="parallax-title font-display italic text-ink mb-8" data-parallax-speed="title">{t.nosotros.heading}</h2>
-  </div>
-
-  <div data-reveal="text">
-    <p class="parallax-text fluid-prose mx-auto mb-12 text-left sm:text-center whitespace-pre-line text-ink-soft" data-parallax-speed="text">
-      {body}
-    </p>
-  </div>
-
+<section id="nosotros" class="parallax-section min-h-[100svh] py-16 border-t border-line flex flex-col justify-center">
   {
-    photos.length > 0 ? (
-      <div class="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-y-14">
-        {photos.map((photo, i) => (
-          <div
-            class={`overflow-hidden ${photos.length % 2 === 1 && i === photos.length - 1 ? "col-span-2 max-w-sm mx-auto w-full" : ""}`}
-            data-reveal="image"
-            style={`--reveal-delay: ${staggerDelay(i)}`}
-          >
-            <div class="parallax-milestone" data-parallax-speed="milestone">
-              <img
-                src={photo.url}
-                alt={photo.caption || ""}
-                width={600}
-                height={800}
-                loading={i === 0 ? "eager" : "lazy"}
-                decoding="async"
-                class="w-full aspect-[3/4] object-cover border border-line"
-              />
-            </div>
-          </div>
-        ))}
+    photos.length > 0 && (
+      <div class="parallax-bg-wrap" aria-hidden="true">
+        <div
+          class="parallax-bg-img grid gap-1 w-full h-full [grid-template-columns:repeat(auto-fit,minmax(140px,1fr))] [grid-auto-rows:1fr]"
+          data-parallax-speed="bg"
+        >
+          {photos.map((photo, i) => (
+            <img
+              src={photo.url}
+              alt=""
+              width={600}
+              height={800}
+              loading={i === 0 ? "eager" : "lazy"}
+              decoding="async"
+            />
+          ))}
+        </div>
       </div>
-    ) : (
-      <p class="fluid-small tracking-wider uppercase text-ink-soft">{t.nosotros.galleryEmpty}</p>
     )
   }
+  <div class="parallax-scrim" aria-hidden="true"></div>
+
+  <div class="parallax-content mx-auto max-w-2xl px-5 text-center">
+    <div data-reveal="subtitle">
+      <p class="fluid-small tracking-wider uppercase text-accent mb-2">{t.nosotros.title}</p>
+    </div>
+    <div data-reveal="title">
+      <h2 class="parallax-title font-display italic text-ink mb-8" data-parallax-speed="title">{t.nosotros.heading}</h2>
+    </div>
+
+    <div data-reveal="text">
+      <p class="parallax-text fluid-prose mx-auto text-left sm:text-center whitespace-pre-line text-ink-soft" data-parallax-speed="text">
+        {body}
+      </p>
+    </div>
+
+    {photos.length === 0 && <p class="fluid-small tracking-wider uppercase text-ink-soft mt-8">{t.nosotros.galleryEmpty}</p>}
+  </div>
 </section>

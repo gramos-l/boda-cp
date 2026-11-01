@@ -30,7 +30,6 @@ export const sections: SectionDef[] = [
   { id: "ceremonia", navLabelKey: "ceremonia", oldPath: "ceremonia", inMenu: true },
   { id: "recepcion", navLabelKey: "recepcion", oldPath: "recepcion", inMenu: true },
   { id: "alojamiento", navLabelKey: "alojamiento", oldPath: "alojamiento", inMenu: true },
-  { id: "lista-bodas", navLabelKey: "listaBodas", oldPath: "lista-bodas", inMenu: true },
   { id: "confirmar", navLabelKey: "confirmar", oldPath: "confirmar", inMenu: true },
 ];
 

@@ -1,0 +1,14 @@
+---
+import LayoutBoda from "../layouts/LayoutBoda.astro";
+import SeccionListaBodas from "../components/secciones/SeccionListaBodas.astro";
+import { getContent } from "../data/content";
+
+// Lee overrides y regalos de la base de datos en cada petición.
+export const prerender = false;
+
+const t = getContent("es");
+---
+
+<LayoutBoda lang="es" title={t.nav.listaBodas}>
+  <SeccionListaBodas lang="es" />
+</LayoutBoda>
