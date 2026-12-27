@@ -103,19 +103,12 @@ export const content = {
     },
     hero: {
       couple: "Carmen & José María",
-      place: "Iglesia del Santo Cristo de la Salud · Madrid",
-      dateConfirmed: true,
-      weddingDate: "2027-11-27T18:00:00+01:00" as string | null,
-      datePendingText: "Fecha por confirmar",
+      eyebrow: "Madrid",
+      weddingDate: "2027-11-27T18:00:00+01:00",
+      dateText: "27 · Noviembre · 2027",
       cta: "Confirmar asistencia",
-      intro:
-        "Aquí tenéis toda la información sobre nuestra boda: la ceremonia, la celebración y cómo confirmar vuestra asistencia. Según vayamos cerrando detalles, los iremos añadiendo aquí.",
-    },
-    countdown: {
-      days: "Días",
-      hours: "Horas",
-      minutes: "Min.",
-      seconds: "Seg.",
+      discover: "Descubrir",
+      discoverLabel: "Bajar a la ceremonia",
     },
     nosotros: {
       title: "Nuestra historia",
@@ -207,19 +200,12 @@ export const content = {
     },
     hero: {
       couple: "Carmen & José María",
-      place: "Iglesia del Santo Cristo de la Salud · Madrid",
-      dateConfirmed: true,
-      weddingDate: "2027-11-27T18:00:00+01:00" as string | null,
-      datePendingText: "Date to be confirmed",
+      eyebrow: "Madrid",
+      weddingDate: "2027-11-27T18:00:00+01:00",
+      dateText: "27 · November · 2027",
       cta: "RSVP",
-      intro:
-        "Here you'll find everything about our wedding: the ceremony, the celebration, and how to RSVP. We'll keep adding details here as we confirm them.",
-    },
-    countdown: {
-      days: "Days",
-      hours: "Hours",
-      minutes: "Min.",
-      seconds: "Sec.",
+      discover: "Discover",
+      discoverLabel: "Scroll down to the ceremony",
     },
     nosotros: {
       title: "Our story",

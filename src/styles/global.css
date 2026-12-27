@@ -322,3 +322,94 @@ body {
     transition: none !important;
   }
 }
+
+/* ---------- Inicio: foto a sangre con degradado ---------- */
+/* En @layer components para que una utilidad puesta en el HTML siga ganando. */
+
+@layer components {
+  /* Alto de la pantalla menos la cabecera fija (≈ 4 rem). */
+  .hero-section {
+    height: calc(100svh - 4rem);
+    min-height: 560px;
+    background-color: var(--color-ink);
+  }
+
+  /* Sustituye al velo claro: casi transparente arriba y oscuro abajo,
+     que es donde va el texto claro. */
+  .hero-gradient {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(
+      to bottom,
+      rgb(248 244 237 / 0.18) 0%,
+      transparent 45%,
+      rgb(43 36 32 / 0.62) 100%
+    );
+  }
+
+  .hero-content {
+    position: absolute;
+    inset: auto 0 0 0;
+    z-index: 2;
+    padding: 0 1.5rem 7rem;
+    text-align: center;
+    color: var(--color-surface);
+    text-shadow: 0 2px 18px rgb(0 0 0 / 0.45);
+  }
+
+  .hero-cta {
+    display: inline-flex;
+    margin-top: 2.5rem;
+    padding: 0.8rem 2rem;
+    border: 1px solid color-mix(in srgb, var(--color-surface) 60%, transparent);
+    color: var(--color-surface);
+    font-size: 0.66rem;
+    letter-spacing: 0.38em;
+    text-transform: uppercase;
+    text-shadow: none;
+    backdrop-filter: blur(2px);
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+
+  .hero-cta:hover {
+    background-color: var(--color-surface);
+    color: var(--color-accent);
+  }
+
+  .hero-cue {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    bottom: 2rem;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--color-surface);
+    font-size: 0.66rem;
+    letter-spacing: 0.36em;
+    text-transform: uppercase;
+  }
+
+  .hero-cue svg {
+    width: 1rem;
+    height: 1rem;
+    animation: hero-cue-bob 2.2s ease-in-out infinite;
+  }
+}
+
+@keyframes hero-cue-bob {
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-cue svg {
+    animation: none;
+  }
+}

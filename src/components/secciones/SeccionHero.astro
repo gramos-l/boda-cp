@@ -2,7 +2,6 @@
 import { Image } from "astro:assets";
 import fondoInicio from "../../assets/img_7601.webp";
 import { getContent, type Lang } from "../../data/content";
-import ContadorCuentaAtras from "../ContadorCuentaAtras.tsx";
 
 interface Props {
   lang: Lang;
@@ -13,7 +12,11 @@ const t = getContent(lang);
 const prefix = lang === "en" ? "/en" : "";
 ---
 
-<section id="inicio" class="parallax-section min-h-[100svh] px-5 py-20 flex flex-col items-center justify-center text-center">
+<!--
+  Portada: foto a sangre sin el velo claro del resto de secciones. En su lugar,
+  un degradado que oscurece la parte de abajo, donde va el texto en color claro.
+-->
+<section id="inicio" class="parallax-section hero-section">
   <div class="parallax-bg-wrap" aria-hidden="true">
     <Image
       src={fondoInicio}
@@ -26,34 +29,27 @@ const prefix = lang === "en" ? "/en" : "";
       sizes="100vw"
     />
   </div>
-  <div class="parallax-scrim" aria-hidden="true"></div>
+  <div class="hero-gradient" aria-hidden="true"></div>
 
-  <div class="parallax-content mx-auto max-w-3xl flex flex-col items-center gap-6">
+  <div class="hero-content">
+    <div data-reveal="subtitle">
+      <p class="text-[0.66rem] tracking-[0.45em] uppercase">{t.hero.eyebrow}</p>
+    </div>
     <div data-reveal="title">
-      <h1 class="parallax-title font-display italic text-ink text-balance" data-parallax-speed="title">
-        {t.hero.couple}
-      </h1>
+      <h1 class="font-display italic text-surface text-balance mt-5">{t.hero.couple}</h1>
     </div>
     <div data-reveal="subtitle" style="--reveal-delay: 150ms">
-      <p class="fluid-small tracking-wider uppercase text-ink-soft">{t.hero.place}</p>
+      <p class="text-xs tracking-[0.48em] uppercase mt-6">
+        <time datetime={t.hero.weddingDate}>{t.hero.dateText}</time>
+      </p>
     </div>
-
-    <ContadorCuentaAtras
-      client:load
-      targetDate={t.hero.weddingDate}
-      pendingText={t.hero.datePendingText}
-      labels={t.countdown}
-    />
-
-    <a
-      href={`${prefix}#confirmar`}
-      class="mt-4 border border-accent text-accent uppercase text-xs tracking-wider px-8 py-3 hover:bg-accent hover:text-surface transition-colors"
-    >
-      {t.hero.cta}
-    </a>
-
-    <div data-reveal="text">
-      <p class="parallax-text fluid-prose text-ink-soft mt-6" data-parallax-speed="text">{t.hero.intro}</p>
-    </div>
+    <a href={`${prefix}#confirmar`} class="hero-cta">{t.hero.cta}</a>
   </div>
+
+  <a href={`${prefix}#ceremonia`} class="hero-cue" aria-label={t.hero.discoverLabel}>
+    <span>{t.hero.discover}</span>
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M8 3.5V12.5M8 12.5L4.5 9M8 12.5L11.5 9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>
+  </a>
 </section>
