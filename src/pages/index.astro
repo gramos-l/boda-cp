@@ -1,11 +1,8 @@
 ---
 import LayoutBoda from "../layouts/LayoutBoda.astro";
 import SeccionHero from "../components/secciones/SeccionHero.astro";
-import SeccionNosotros from "../components/secciones/SeccionNosotros.astro";
-import SeccionPreboda from "../components/secciones/SeccionPreboda.astro";
 import SeccionCeremonia from "../components/secciones/SeccionCeremonia.astro";
 import SeccionCelebracion from "../components/secciones/SeccionCelebracion.astro";
-import SeccionAlojamiento from "../components/secciones/SeccionAlojamiento.astro";
 import SeccionConfirmar from "../components/secciones/SeccionConfirmar.astro";
 
 // Varias secciones leen contenido editable (overrides, fotos, regalos) de la
@@ -15,10 +12,7 @@ export const prerender = false;
 
 <LayoutBoda lang="es">
   <SeccionHero lang="es" />
-  <SeccionNosotros lang="es" />
-  <SeccionPreboda lang="es" />
   <SeccionCeremonia lang="es" />
   <SeccionCelebracion lang="es" />
-  <SeccionAlojamiento lang="es" />
   <SeccionConfirmar lang="es" />
 </LayoutBoda>

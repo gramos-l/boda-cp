@@ -4,16 +4,13 @@
 
 export type NavLabelKey =
   | "home"
-  | "nosotros"
-  | "preboda"
   | "ceremonia"
   | "celebracion"
-  | "alojamiento"
   | "listaBodas"
   | "confirmar";
 
 export interface SectionDef {
-  /** id del <section> y ancla de navegación, ej. "nosotros" -> "#nosotros" */
+  /** id del <section> y ancla de navegación, ej. "ceremonia" -> "#ceremonia" */
   id: string;
   /** clave dentro de t.nav para la etiqueta del menú */
   navLabelKey: NavLabelKey;
@@ -25,16 +22,18 @@ export interface SectionDef {
 
 export const sections: SectionDef[] = [
   { id: "inicio", navLabelKey: "home", oldPath: null, inMenu: false },
-  { id: "nosotros", navLabelKey: "nosotros", oldPath: "nosotros", inMenu: true },
-  { id: "preboda", navLabelKey: "preboda", oldPath: "preboda", inMenu: true },
   { id: "ceremonia", navLabelKey: "ceremonia", oldPath: "ceremonia", inMenu: true },
   // Celebración sustituye a la antigua Recepción: /recepcion lleva aquí.
   { id: "celebracion", navLabelKey: "celebracion", oldPath: "recepcion", inMenu: true },
-  { id: "alojamiento", navLabelKey: "alojamiento", oldPath: "alojamiento", inMenu: true },
   { id: "confirmar", navLabelKey: "confirmar", oldPath: "confirmar", inMenu: true },
 ];
 
+// Rutas de secciones que ya no existen (Nosotros, Preboda, Alojamiento): los
+// enlaces antiguos que ya se compartieron llevan al inicio en vez de dar 404.
+const removedPaths = ["nosotros", "preboda", "alojamiento"];
+
 /** Mapa "ruta-antigua" -> "id-de-ancla", para los redirects del middleware. */
-export const oldPathToAnchor: Record<string, string> = Object.fromEntries(
-  sections.filter((s) => s.oldPath).map((s) => [s.oldPath as string, s.id]),
-);
+export const oldPathToAnchor: Record<string, string> = {
+  ...Object.fromEntries(removedPaths.map((path) => [path, "inicio"])),
+  ...Object.fromEntries(sections.filter((s) => s.oldPath).map((s) => [s.oldPath as string, s.id])),
+};

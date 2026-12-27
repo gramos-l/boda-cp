@@ -93,11 +93,8 @@ export const content = {
     },
     nav: {
       home: "Inicio",
-      nosotros: "Nosotros",
-      preboda: "Preboda",
       ceremonia: "Ceremonia",
       celebracion: "Celebración",
-      alojamiento: "Alojamiento",
       listaBodas: "Lista de bodas",
       confirmar: "Confirmar",
     },
@@ -109,18 +106,6 @@ export const content = {
       cta: "Confirmar asistencia",
       discover: "Descubrir",
       discoverLabel: "Bajar a la ceremonia",
-    },
-    nosotros: {
-      title: "Nuestra historia",
-      heading: "Nosotros",
-      body: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
-      galleryEmpty: "Pronto añadiremos fotos nuestras aquí.",
-    },
-    preboda: {
-      title: "La víspera",
-      heading: "Preboda",
-      body: "Habrá preboda la víspera de la boda — todavía estamos cerrando el lugar y la hora. En cuanto lo tengamos, lo publicamos aquí.",
-      status: "Detalles por confirmar",
     },
     ceremonia: {
       eyebrow: "Nuestra boda",
@@ -140,12 +125,6 @@ export const content = {
       imageAlt: "Acuarela de la fachada del Casino de Madrid",
       mapCta: "Ver en Google Maps",
       mapQuery: "Casino de Madrid, Calle de Alcalá 15, Madrid",
-    },
-    alojamiento: {
-      title: "Dónde dormir",
-      heading: "Alojamiento",
-      body: "Estamos preparando una selección de hoteles recomendados en Madrid para los invitados que vengáis de fuera. En cuanto la tengamos lista, la publicamos aquí.",
-      status: "Próximamente",
     },
     listaBodas: {
       title: "Detalle",
@@ -193,11 +172,8 @@ export const content = {
     },
     nav: {
       home: "Home",
-      nosotros: "About us",
-      preboda: "Pre-wedding",
       ceremonia: "Ceremony",
       celebracion: "Celebration",
-      alojamiento: "Where to stay",
       listaBodas: "Gift list",
       confirmar: "RSVP",
     },
@@ -209,18 +185,6 @@ export const content = {
       cta: "RSVP",
       discover: "Discover",
       discoverLabel: "Scroll down to the ceremony",
-    },
-    nosotros: {
-      title: "Our story",
-      heading: "About us",
-      body: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
-      galleryEmpty: "We'll add photos of us here soon.",
-    },
-    preboda: {
-      title: "The eve",
-      heading: "Pre-wedding gathering",
-      body: "There will be a get-together the evening before the wedding — we're still finalising the venue and time. We'll publish it here as soon as we have it.",
-      status: "Details to be confirmed",
     },
     ceremonia: {
       eyebrow: "Our wedding",
@@ -240,12 +204,6 @@ export const content = {
       imageAlt: "Watercolour of the façade of the Casino de Madrid",
       mapCta: "View on Google Maps",
       mapQuery: "Casino de Madrid, Calle de Alcalá 15, Madrid",
-    },
-    alojamiento: {
-      title: "Where to stay",
-      heading: "Accommodation",
-      body: "We're putting together a list of recommended hotels in Madrid for out-of-town guests. We'll publish it here once it's ready.",
-      status: "Coming soon",
     },
     listaBodas: {
       title: "Details",
