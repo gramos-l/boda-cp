@@ -1,0 +1,218 @@
+// Formulario de confirmación configurable desde /admin/formulario.
+//
+// La tabla rsvps tiene 15 columnas reservadas (field_01 … field_15, ver
+// db/004_rsvps_campos.sql). Cada pregunta del formulario ocupa uno de esos
+// huecos para siempre: añadir, quitar o reordenar preguntas no cambia las
+// columnas, así que lo ya guardado y la exportación a Excel no se rompen.
+//
+// Los huecos 1 y 2 son fijos (nombre y asistencia): se puede cambiar su texto,
+// pero no quitarlos. Se copian también en las columnas name y attending.
+
+import { getSiteContent } from "./content";
+import type { Lang } from "../data/content";
+
+export const FORM_KEY = "rsvp:form";
+export const SLOT_COUNT = 15;
+export const NAME_SLOT = 1;
+export const ATTENDING_SLOT = 2;
+const MAX_TEXT = 2000;
+
+export type FieldType = "text" | "textarea" | "choice";
+
+export interface Localized {
+  es: string;
+  en: string;
+}
+
+export interface ChoiceOption extends Localized {
+  /** Lo que se guarda en la base de datos; no cambia aunque se cambie el texto. */
+  value: string;
+}
+
+export interface FormField {
+  slot: number;
+  type: FieldType;
+  required: boolean;
+  label: Localized;
+  placeholder: Localized;
+  options: ChoiceOption[];
+  /** Título de la columna en el Excel exportado. */
+  excelTitle: string;
+}
+
+export const slotColumn = (slot: number) => `field_${String(slot).padStart(2, "0")}`;
+
+const yesNo = (yes: Localized, no: Localized): ChoiceOption[] => [
+  { value: "yes", ...yes },
+  { value: "no", ...no },
+];
+
+export function defaultForm(): FormField[] {
+  return [
+    {
+      slot: NAME_SLOT,
+      type: "text",
+      required: true,
+      label: { es: "Nombre y apellidos", en: "Full name" },
+      placeholder: { es: "Nombre y apellidos", en: "Full name" },
+      options: [],
+      excelTitle: "Nombre",
+    },
+    {
+      slot: 3,
+      type: "textarea",
+      required: false,
+      label: { es: "Alergias, intolerancias o menú especial", en: "Allergies, intolerances or special menu" },
+      placeholder: {
+        es: "Indícanos cualquier alergia, intolerancia o menú especial",
+        en: "Let us know about any allergy, intolerance or special menu",
+      },
+      options: [],
+      excelTitle: "Alergias",
+    },
+    {
+      slot: ATTENDING_SLOT,
+      type: "choice",
+      required: true,
+      label: { es: "Confirmación de asistencia", en: "Attendance" },
+      placeholder: { es: "", en: "" },
+      options: yesNo({ es: "Sí, asistiré", en: "Yes, I'll be there" }, { es: "No podré asistir", en: "I won't be able to attend" }),
+      excelTitle: "Asistencia",
+    },
+    {
+      slot: 4,
+      type: "choice",
+      required: false,
+      label: { es: "¿Vendrás acompañado/a?", en: "Will you bring a plus-one?" },
+      placeholder: { es: "", en: "" },
+      options: yesNo({ es: "Sí", en: "Yes" }, { es: "No", en: "No" }),
+      excelTitle: "Acompañante",
+    },
+    {
+      slot: 5,
+      type: "textarea",
+      required: false,
+      label: { es: "Información adicional", en: "Additional information" },
+      placeholder: {
+        es: "Si hay cualquier otra información que quieras compartir con nosotros, puedes indicarla aquí.",
+        en: "If there's anything else you'd like to share with us, you can add it here.",
+      },
+      options: [],
+      excelTitle: "Información adicional",
+    },
+  ];
+}
+
+const str = (value: unknown, max = 300) => (typeof value === "string" ? value.trim().slice(0, max) : "");
+const localized = (value: unknown, max = 300): Localized => {
+  const v = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
+  return { es: str(v.es, max), en: str(v.en, max) };
+};
+
+/**
+ * Valida una configuración (guardada o enviada desde el panel). Garantiza que:
+ * cada hueco aparece una vez como mucho, los huecos 1 y 2 siempre están con su
+ * tipo, y una pregunta de opciones tiene al menos dos. Lo inválido se descarta.
+ */
+export function normalizeForm(raw: unknown): FormField[] {
+  if (!Array.isArray(raw)) return defaultForm();
+  const defaults = defaultForm();
+  const seen = new Set<number>();
+  const fields: FormField[] = [];
+
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const f = item as Record<string, unknown>;
+    const slot = Number(f.slot);
+    if (!Number.isInteger(slot) || slot < 1 || slot > SLOT_COUNT || seen.has(slot)) continue;
+
+    const fixed = slot === NAME_SLOT || slot === ATTENDING_SLOT;
+    const fallback = defaults.find((d) => d.slot === slot);
+    const type: FieldType =
+      slot === NAME_SLOT ? "text" : slot === ATTENDING_SLOT ? "choice" : (["text", "textarea", "choice"] as const).find((t) => t === f.type) ?? "text";
+
+    let options: ChoiceOption[] = [];
+    if (type === "choice") {
+      const rawOptions = Array.isArray(f.options) ? f.options : [];
+      options = rawOptions
+        .map((o, i) => {
+          const opt = (o && typeof o === "object" ? o : {}) as Record<string, unknown>;
+          const value = str(opt.value, 40).replace(/[^\w-]/g, "") || `opcion-${i + 1}`;
+          return { value, ...localized(opt) };
+        })
+        .filter((o, i, all) => (o.es || o.en) && all.findIndex((x) => x.value === o.value) === i);
+      // Asistencia: siempre «yes» y «no» (de eso depende el recuento); solo cambian los textos.
+      if (slot === ATTENDING_SLOT) {
+        const base = fallback!.options;
+        options = base.map((b) => ({ ...b, ...pickText(options.find((o) => o.value === b.value)) }));
+      }
+      if (options.length < 2) continue;
+    }
+
+    const label = localized(f.label);
+    if (!label.es && !label.en) {
+      if (!fallback) continue;
+      Object.assign(label, fallback.label);
+    }
+
+    seen.add(slot);
+    fields.push({
+      slot,
+      type,
+      required: fixed ? true : Boolean(f.required),
+      label,
+      placeholder: localized(f.placeholder),
+      options,
+      excelTitle: str(f.excelTitle, 80) || fallback?.excelTitle || `Campo ${slot}`,
+    });
+  }
+
+  // Los fijos no pueden faltar: si no venían, se añaden con su texto por defecto.
+  for (const slot of [ATTENDING_SLOT, NAME_SLOT]) {
+    if (!seen.has(slot)) fields.unshift(defaults.find((d) => d.slot === slot)!);
+  }
+  return fields;
+}
+
+function pickText(option: ChoiceOption | undefined): Partial<Localized> {
+  if (!option) return {};
+  return { ...(option.es ? { es: option.es } : {}), ...(option.en ? { en: option.en } : {}) };
+}
+
+export async function getForm(locals: App.Locals): Promise<FormField[]> {
+  const stored = (await getSiteContent(locals))[FORM_KEY];
+  if (!stored) return defaultForm();
+  try {
+    return normalizeForm(JSON.parse(stored));
+  } catch {
+    return defaultForm();
+  }
+}
+
+/** Texto en el idioma pedido, o en el otro si está vacío. */
+export const inLang = (text: Localized, lang: Lang) => text[lang] || text[lang === "es" ? "en" : "es"];
+
+export type Answers = Record<number, string | null>;
+
+/**
+ * Comprueba las respuestas recibidas contra la configuración. Devuelve las
+ * respuestas limpias por hueco, o el primer error.
+ */
+export function validateAnswers(form: FormField[], raw: unknown): { ok: true; answers: Answers } | { ok: false; error: string } {
+  const input = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const answers: Answers = {};
+  for (const field of form) {
+    let value = str(input[String(field.slot)], MAX_TEXT) || null;
+    if (value && field.type === "choice" && !field.options.some((o) => o.value === value)) value = null;
+    if (field.required && !value) return { ok: false, error: `missing_${slotColumn(field.slot)}` };
+    answers[field.slot] = value;
+  }
+  return { ok: true, answers };
+}
+
+/** Lo que se ve de una respuesta: el texto en español de la opción, o el texto tal cual. */
+export function displayAnswer(field: FormField | undefined, value: string | null): string {
+  if (!value) return "";
+  const option = field?.options.find((o) => o.value === value);
+  return option ? option.es || option.en : value;
+}

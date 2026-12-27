@@ -1,36 +1,19 @@
 ---
 import LayoutAdmin from "../../layouts/LayoutAdmin.astro";
 import { getDb } from "../../lib/db";
+import { getForm } from "../../lib/rsvpForm";
+import { cellValue, loadRsvps, rsvpColumns } from "../../lib/rsvpData";
 
 export const prerender = false;
 
 const sql = getDb();
-const rsvps = sql
-  ? ((await sql`
-      select id, created_at, lang, name, attending, allergies, message
-      from rsvps
-      order by created_at desc
-    `) as Array<{
-      id: string;
-      created_at: string;
-      lang: string;
-      name: string;
-      attending: string;
-      allergies: string | null;
-      message: string | null;
-    }>)
-  : [];
-
+const form = await getForm(Astro.locals);
+const rsvps = await loadRsvps();
+const columns = rsvpColumns(form, rsvps);
 const attendingCount = rsvps.filter((r) => r.attending === "yes").length;
 
 function formatDate(iso: string) {
-  return new Date(iso).toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" });
-}
-
-function yesNo(value: string | null) {
-  if (value === "yes") return "Sí";
-  if (value === "no") return "No";
-  return "—";
+  return new Date(iso).toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Madrid" });
 }
 ---
 
@@ -43,8 +26,20 @@ function yesNo(value: string | null) {
     )
   }
 
-  <p class="text-ink-soft mb-8">
-    {rsvps.length} respuestas recibidas · {attendingCount} asistirán.
+  <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+    <p class="text-ink-soft">
+      {rsvps.length} respuestas recibidas · {attendingCount} asistirán.
+    </p>
+    <a
+      href="/api/admin/rsvps.xlsx"
+      class="border border-accent text-accent uppercase text-xs tracking-wider px-5 py-2.5 hover:bg-accent hover:text-surface transition-colors"
+    >
+      Exportar Excel
+    </a>
+  </div>
+
+  <p class="text-xs text-ink-soft mb-4">
+    Las columnas y sus títulos son los del <a href="/admin/formulario" class="underline hover:text-accent">formulario</a>.
   </p>
 
   <div class="overflow-x-auto border border-line">
@@ -52,10 +47,7 @@ function yesNo(value: string | null) {
       <thead>
         <tr class="border-b border-line text-left">
           <th class="px-3 py-2 text-[10px] tracking-wider uppercase text-ink-soft">Fecha</th>
-          <th class="px-3 py-2 text-[10px] tracking-wider uppercase text-ink-soft">Nombre</th>
-          <th class="px-3 py-2 text-[10px] tracking-wider uppercase text-ink-soft">Asiste</th>
-          <th class="px-3 py-2 text-[10px] tracking-wider uppercase text-ink-soft">Alergias</th>
-          <th class="px-3 py-2 text-[10px] tracking-wider uppercase text-ink-soft">Mensaje</th>
+          {columns.map((column) => <th class="px-3 py-2 text-[10px] tracking-wider uppercase text-ink-soft">{column.title}</th>)}
         </tr>
       </thead>
       <tbody>
@@ -63,17 +55,16 @@ function yesNo(value: string | null) {
           rsvps.map((r) => (
             <tr class="border-b border-line last:border-0 align-top">
               <td class="px-3 py-2 whitespace-nowrap text-ink-soft tabular-nums">{formatDate(r.created_at)}</td>
-              <td class="px-3 py-2 text-ink">{r.name}</td>
-              <td class="px-3 py-2">{yesNo(r.attending)}</td>
-              <td class="px-3 py-2 text-ink-soft">{r.allergies || "—"}</td>
-              <td class="px-3 py-2 text-ink-soft max-w-xs">{r.message || "—"}</td>
+              {columns.map((column) => (
+                <td class="px-3 py-2 text-ink-soft max-w-xs">{cellValue(column, r) || "—"}</td>
+              ))}
             </tr>
           ))
         }
         {
           rsvps.length === 0 && (
             <tr>
-              <td colspan="5" class="px-3 py-6 text-center text-ink-soft">
+              <td colspan={columns.length + 1} class="px-3 py-6 text-center text-ink-soft">
                 Todavía no hay respuestas.
               </td>
             </tr>

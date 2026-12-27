@@ -1,45 +1,77 @@
 import type { APIRoute } from "astro";
 import { getDb } from "../../lib/db";
+import { ATTENDING_SLOT, NAME_SLOT, displayAnswer, getForm, validateAnswers, type Answers, type FormField } from "../../lib/rsvpForm";
 
 export const prerender = false;
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, locals }) => {
   let body: Record<string, unknown>;
   try {
     body = await request.json();
   } catch {
-    return new Response(JSON.stringify({ error: "invalid_json" }), { status: 400 });
+    return json({ error: "invalid_json" }, 400);
   }
 
-  const name = typeof body.name === "string" ? body.name.trim() : "";
-  const attending = body.attending === "yes" || body.attending === "no" ? body.attending : null;
+  // Se valida contra el formulario configurado ahora mismo en el panel.
+  const form = await getForm(locals);
+  const result = validateAnswers(form, body.answers);
+  if (!result.ok) return json({ error: result.error }, 400);
+  const answers = result.answers;
 
-  if (!name || !attending) {
-    return new Response(JSON.stringify({ error: "missing_fields" }), { status: 400 });
-  }
+  const name = answers[NAME_SLOT];
+  const attending = answers[ATTENDING_SLOT];
+  if (!name || (attending !== "yes" && attending !== "no")) return json({ error: "missing_fields" }, 400);
 
   const sql = getDb();
-  if (!sql) {
-    return new Response(JSON.stringify({ error: "storage_not_configured" }), { status: 503 });
-  }
+  if (!sql) return json({ error: "storage_not_configured" }, 503);
 
   const lang = body.lang === "en" ? "en" : "es";
-  const allergies = typeof body.allergies === "string" ? body.allergies.trim() || null : null;
-  const message = typeof body.message === "string" ? body.message.trim() || null : null;
+  const f = (slot: number) => answers[slot] ?? null;
 
-  // bus y preboda ya no se preguntan: las columnas se quedan (con lo que ya
-  // hubiera guardado) pero las respuestas nuevas no las rellenan.
   try {
+    // name y attending se rellenan también: la tabla los exige y el panel cuenta
+    // los asistentes con attending.
     await sql`
-      insert into rsvps (lang, name, attending, allergies, message)
-      values (${lang}, ${name}, ${attending}, ${allergies}, ${message})
+      insert into rsvps (
+        lang, name, attending,
+        field_01, field_02, field_03, field_04, field_05, field_06, field_07, field_08,
+        field_09, field_10, field_11, field_12, field_13, field_14, field_15
+      ) values (
+        ${lang}, ${name}, ${attending},
+        ${f(1)}, ${f(2)}, ${f(3)}, ${f(4)}, ${f(5)}, ${f(6)}, ${f(7)}, ${f(8)},
+        ${f(9)}, ${f(10)}, ${f(11)}, ${f(12)}, ${f(13)}, ${f(14)}, ${f(15)}
+      )
     `;
-  } catch {
-    return new Response(JSON.stringify({ error: "insert_failed" }), { status: 500 });
+  } catch (error) {
+    // 42703 = columna inexistente: la migración db/004_rsvps_campos.sql aún no
+    // está aplicada. Se guarda igual, con el resto de respuestas en «message»,
+    // para no perder ninguna confirmación.
+    if (!isUndefinedColumn(error)) return json({ error: "insert_failed" }, 500);
+    try {
+      await sql`
+        insert into rsvps (lang, name, attending, message)
+        values (${lang}, ${name}, ${attending}, ${otherAnswersAsText(form, answers)})
+      `;
+    } catch {
+      return json({ error: "insert_failed" }, 500);
+    }
   }
 
-  return new Response(JSON.stringify({ ok: true }), {
-    status: 200,
-    headers: { "Content-Type": "application/json" },
-  });
+  return json({ ok: true }, 200);
 };
+
+function json(data: unknown, status: number) {
+  return new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
+}
+
+function isUndefinedColumn(error: unknown): boolean {
+  return typeof error === "object" && error !== null && "code" in error && error.code === "42703";
+}
+
+/** «Alergias: ninguna\nAcompañante: Sí» con todo lo que no es nombre ni asistencia. */
+function otherAnswersAsText(form: FormField[], answers: Answers): string | null {
+  const lines = form
+    .filter((field) => field.slot !== NAME_SLOT && field.slot !== ATTENDING_SLOT && answers[field.slot])
+    .map((field) => `${field.excelTitle}: ${displayAnswer(field, answers[field.slot])}`);
+  return lines.length ? lines.join("\n") : null;
+}

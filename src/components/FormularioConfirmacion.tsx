@@ -1,56 +1,22 @@
 import { useState, type FormEvent } from "react";
 import type { Lang } from "../data/content";
-
-interface Fields {
-  guest: string;
-  name: string;
-  allergies: string;
-  allergiesPlaceholder: string;
-  attending: string;
-  attendingYes: string;
-  attendingNo: string;
-  message: string;
-  messagePlaceholder: string;
-  submit: string;
-}
+import type { FormField, Localized } from "../lib/rsvpForm";
 
 interface Props {
   lang: Lang;
-  fields: Fields;
+  /** Preguntas en orden, tal como se configuran en /admin/formulario. */
+  fields: FormField[];
+  guestLabel: string;
+  submitLabel: string;
   successText: string;
   errorText: string;
 }
 
 type Status = "idle" | "submitting" | "success" | "error";
 
-interface PillGroupProps {
-  name: string;
-  legend: string;
-  options: Array<{ value: string; label: string }>;
-  required?: boolean;
-}
-
-// Grupo de opciones con aspecto de botón-pastilla. Por debajo son radios de
-// verdad (ocultos a la vista, no al lector de pantalla), así que funcionan con
-// teclado y el formulario los valida y envía como cualquier radio.
-function PillGroup({ name, legend, options, required = false }: PillGroupProps) {
-  return (
-    <fieldset className="rsvp-field">
-      <legend className="rsvp-label mb-3">{legend}</legend>
-      <div className="flex flex-col gap-2.5">
-        {options.map((option, i) => (
-          <label key={option.value} className="rsvp-pill">
-            <input type="radio" name={name} value={option.value} required={required && i === 0} className="sr-only" />
-            <span>{option.label}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
-
-export default function FormularioConfirmacion({ lang, fields, successText, errorText }: Props) {
+export default function FormularioConfirmacion({ lang, fields, guestLabel, submitLabel, successText, errorText }: Props) {
   const [status, setStatus] = useState<Status>("idle");
+  const text = (value: Localized) => value[lang] || value[lang === "es" ? "en" : "es"];
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -65,19 +31,14 @@ export default function FormularioConfirmacion({ lang, fields, successText, erro
 
     setStatus("submitting");
 
-    const payload = {
-      lang,
-      name: data.get("name"),
-      attending: data.get("attending"),
-      allergies: data.get("allergies"),
-      message: data.get("message"),
-    };
+    // Las respuestas van por número de hueco: { "1": "Ana López", "2": "yes", ... }.
+    const answers = Object.fromEntries(fields.map((field) => [field.slot, data.get(`slot-${field.slot}`)]));
 
     try {
       const response = await fetch("/api/rsvp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ lang, answers }),
       });
       if (!response.ok) throw new Error("request_failed");
       setStatus("success");
@@ -105,32 +66,50 @@ export default function FormularioConfirmacion({ lang, fields, successText, erro
         <input type="text" id="company" name="company" tabIndex={-1} autoComplete="off" />
       </div>
 
-      <p className="rsvp-label opacity-70">{fields.guest}</p>
+      <p className="rsvp-label opacity-70">{guestLabel}</p>
 
-      <label className="rsvp-field">
-        <span className="rsvp-label">{fields.name}</span>
-        <input type="text" name="name" required autoComplete="name" placeholder={fields.name} className="rsvp-input" />
-      </label>
+      {fields.map((field) => {
+        const name = `slot-${field.slot}`;
+        const label = text(field.label);
+        const placeholder = text(field.placeholder) || undefined;
 
-      <label className="rsvp-field">
-        <span className="rsvp-label">{fields.allergies}</span>
-        <textarea name="allergies" rows={2} placeholder={fields.allergiesPlaceholder} className="rsvp-input" />
-      </label>
+        // Opciones con aspecto de botón-pastilla. Por debajo son radios de verdad
+        // (ocultos a la vista, no al lector de pantalla): funcionan con teclado y
+        // el navegador valida que se elija uno si la pregunta es obligatoria.
+        if (field.type === "choice") {
+          return (
+            <fieldset key={field.slot} className="rsvp-field">
+              <legend className="rsvp-label mb-3">{label}</legend>
+              <div className="flex flex-col gap-2.5">
+                {field.options.map((option, i) => (
+                  <label key={option.value} className="rsvp-pill">
+                    <input type="radio" name={name} value={option.value} required={field.required && i === 0} className="sr-only" />
+                    <span>{text(option)}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          );
+        }
 
-      <PillGroup
-        name="attending"
-        legend={fields.attending}
-        required
-        options={[
-          { value: "yes", label: fields.attendingYes },
-          { value: "no", label: fields.attendingNo },
-        ]}
-      />
-
-      <label className="rsvp-field">
-        <span className="rsvp-label">{fields.message}</span>
-        <textarea name="message" rows={3} placeholder={fields.messagePlaceholder} className="rsvp-input" />
-      </label>
+        return (
+          <label key={field.slot} className="rsvp-field">
+            <span className="rsvp-label">{label}</span>
+            {field.type === "textarea" ? (
+              <textarea name={name} rows={3} required={field.required} placeholder={placeholder} className="rsvp-input" />
+            ) : (
+              <input
+                type="text"
+                name={name}
+                required={field.required}
+                placeholder={placeholder}
+                autoComplete={field.slot === 1 ? "name" : undefined}
+                className="rsvp-input"
+              />
+            )}
+          </label>
+        );
+      })}
 
       {status === "error" && (
         <p className="text-sm text-accent" role="alert">
@@ -139,7 +118,7 @@ export default function FormularioConfirmacion({ lang, fields, successText, erro
       )}
 
       <button type="submit" disabled={status === "submitting"} className="rsvp-submit">
-        {fields.submit}
+        {submitLabel}
       </button>
     </form>
   );

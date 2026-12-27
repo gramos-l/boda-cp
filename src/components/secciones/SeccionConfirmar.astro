@@ -3,6 +3,7 @@ import FondoSeccion from "../FondoSeccion.astro";
 import type { Lang } from "../../data/content";
 import { getTexts, withDeadline } from "../../lib/texts";
 import { getSlot } from "../../lib/sectionMedia";
+import { getForm } from "../../lib/rsvpForm";
 import FormularioConfirmacion from "../FormularioConfirmacion.tsx";
 
 interface Props {
@@ -12,6 +13,7 @@ interface Props {
 const { lang } = Astro.props;
 const t = await getTexts(Astro.locals, lang);
 const { settings, image } = await getSlot(Astro.locals, "confirmar");
+const formFields = await getForm(Astro.locals);
 const intro = withDeadline(t.confirmar.body, t.confirmar.bodyNoDeadline, t.confirmar.deadline);
 ---
 
@@ -33,7 +35,9 @@ const intro = withDeadline(t.confirmar.body, t.confirmar.bodyNoDeadline, t.confi
       <FormularioConfirmacion
         client:load
         lang={lang}
-        fields={t.confirmar.fields}
+        fields={formFields}
+        guestLabel={t.confirmar.guest}
+        submitLabel={t.confirmar.submit}
         successText={t.confirmar.success}
         errorText={t.confirmar.error}
       />
