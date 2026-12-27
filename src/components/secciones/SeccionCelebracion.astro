@@ -1,0 +1,25 @@
+---
+import BloqueLugar from "../BloqueLugar.astro";
+import { getContent, type Lang } from "../../data/content";
+import casinoMadrid from "../../assets/edificio-acuarela.png";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = getContent(lang);
+---
+
+<BloqueLugar
+  id="celebracion"
+  eyebrow={t.celebracion.eyebrow}
+  heading={t.celebracion.heading}
+  image={casinoMadrid}
+  imageAlt={t.celebracion.imageAlt}
+  venue={t.celebracion.venue}
+  address={t.celebracion.address}
+  mapQuery={t.celebracion.mapQuery}
+  mapCta={t.celebracion.mapCta}
+  mirrored
+/>

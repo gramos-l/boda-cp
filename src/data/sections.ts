@@ -7,7 +7,7 @@ export type NavLabelKey =
   | "nosotros"
   | "preboda"
   | "ceremonia"
-  | "recepcion"
+  | "celebracion"
   | "alojamiento"
   | "listaBodas"
   | "confirmar";
@@ -28,7 +28,8 @@ export const sections: SectionDef[] = [
   { id: "nosotros", navLabelKey: "nosotros", oldPath: "nosotros", inMenu: true },
   { id: "preboda", navLabelKey: "preboda", oldPath: "preboda", inMenu: true },
   { id: "ceremonia", navLabelKey: "ceremonia", oldPath: "ceremonia", inMenu: true },
-  { id: "recepcion", navLabelKey: "recepcion", oldPath: "recepcion", inMenu: true },
+  // Celebración sustituye a la antigua Recepción: /recepcion lleva aquí.
+  { id: "celebracion", navLabelKey: "celebracion", oldPath: "recepcion", inMenu: true },
   { id: "alojamiento", navLabelKey: "alojamiento", oldPath: "alojamiento", inMenu: true },
   { id: "confirmar", navLabelKey: "confirmar", oldPath: "confirmar", inMenu: true },
 ];

@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import BloqueLugar from "../BloqueLugar.astro";
 import { getContent, type Lang } from "../../data/content";
 import { getOverrides } from "../../lib/content";
 import iglesiaCeremonia from "../../assets/iglesia-ceremonia.png";
@@ -11,47 +11,19 @@ interface Props {
 const { lang } = Astro.props;
 const t = getContent(lang);
 const overrides = await getOverrides();
+// La hora se puede cambiar desde /admin/contenido sin tocar el código.
 const time = overrides.ceremonia_time || t.ceremonia.time;
-const body = overrides[`ceremonia_body_${lang}`] || t.ceremonia.body;
-const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.ceremonia.mapQuery)}`;
 ---
 
-<section id="ceremonia" class="mx-auto max-w-2xl min-h-[100svh] px-5 py-16 border-t border-line text-center flex flex-col justify-center">
-  <div data-reveal="subtitle">
-    <p class="fluid-small tracking-wider uppercase text-accent mb-2">{t.ceremonia.title}</p>
-  </div>
-  <div data-reveal="title">
-    <h2 class="parallax-title font-display italic text-ink mb-8" data-parallax-speed="title">{t.ceremonia.heading}</h2>
-  </div>
-
-  <div data-reveal="image">
-    <div class="parallax-milestone" data-parallax-speed="milestone">
-      <Image
-        src={iglesiaCeremonia}
-        alt={t.ceremonia.venue}
-        width={420}
-        class="mx-auto mb-8 w-full max-w-xs h-auto"
-        loading="eager"
-      />
-    </div>
-  </div>
-
-  <div data-reveal="subtitle">
-    <p class="fluid-small tracking-wider uppercase text-ink-soft mb-1">{time}</p>
-    <p class="font-display italic text-xl text-ink mb-1">{t.ceremonia.venue}</p>
-    <p class="text-ink-soft mb-6">{t.ceremonia.city}</p>
-  </div>
-
-  <div data-reveal="text">
-    <p class="parallax-text fluid-prose mx-auto mb-6 text-ink-soft" data-parallax-speed="text">{body}</p>
-  </div>
-
-  <a
-    href={mapsHref}
-    target="_blank"
-    rel="noopener noreferrer"
-    class="inline-block border border-accent text-accent uppercase text-xs tracking-wider px-6 py-3 hover:bg-accent hover:text-surface transition-colors"
-  >
-    {t.ceremonia.mapCta} ↗
-  </a>
-</section>
+<BloqueLugar
+  id="ceremonia"
+  eyebrow={t.ceremonia.eyebrow}
+  heading={t.ceremonia.heading}
+  image={iglesiaCeremonia}
+  imageAlt={t.ceremonia.imageAlt}
+  venue={t.ceremonia.venue}
+  address={t.ceremonia.address}
+  time={time}
+  mapQuery={t.ceremonia.mapQuery}
+  mapCta={t.ceremonia.mapCta}
+/>

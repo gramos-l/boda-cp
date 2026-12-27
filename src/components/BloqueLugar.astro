@@ -1,0 +1,44 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+// Bloque «acuarela + datos del sitio» que comparten Ceremonia y Celebración.
+// En escritorio son dos columnas; con `mirrored` la acuarela pasa a la
+// derecha y el texto se alinea a la derecha, para hacer el zigzag.
+interface Props {
+  id: string;
+  eyebrow: string;
+  heading: string;
+  image: ImageMetadata;
+  imageAlt: string;
+  venue: string;
+  address: string;
+  time?: string;
+  mapQuery: string;
+  mapCta: string;
+  mirrored?: boolean;
+}
+
+const { id, eyebrow, heading, image, imageAlt, venue, address, time, mapQuery, mapCta, mirrored = false } = Astro.props;
+const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
+---
+
+<section id={id} class:list={["venue-section", { "venue-section--follow": mirrored }]}>
+  <div class:list={["venue", { "venue--mirrored": mirrored }]}>
+    <div class="venue-head" data-reveal="title">
+      <p class="section-eyebrow">{eyebrow}</p>
+      <h2 class="section-title">{heading}</h2>
+    </div>
+
+    <div class="venue-img" data-reveal="image">
+      <Image src={image} alt={imageAlt} widths={[480, 720, 1040]} sizes="(min-width: 768px) 520px, 86vw" loading="lazy" decoding="async" />
+    </div>
+
+    <div class="venue-body" data-reveal="text">
+      <p class="venue-name">{venue}</p>
+      <p class="venue-address">{address}</p>
+      {time && <p class="venue-time">{time}</p>}
+      <a href={mapsHref} target="_blank" rel="noopener noreferrer" class="button-outline mt-10">{mapCta} →</a>
+    </div>
+  </div>
+</section>
