@@ -147,11 +147,14 @@ body {
 }
 
 /* Vela de la paleta del sitio sobre la foto, para mantener la identidad
-   visual y garantizar contraste WCAG AA del texto que va encima. */
+   visual. Va al 50 % para que las fotos se vean con sus colores; a esa
+   intensidad ya no garantiza por sí sola el contraste del texto, de eso se
+   encarga .parallax-content (colores más oscuros + halo). */
 .parallax-scrim {
   position: absolute;
   inset: 0;
   z-index: 1;
+  opacity: 0.5;
   background: linear-gradient(
     to bottom,
     color-mix(in srgb, var(--color-paper) 82%, transparent) 0%,
@@ -160,9 +163,28 @@ body {
   );
 }
 
+/* Texto sobre foto. Con el velo al 50 %, los tonos normales no llegan a
+   4,5:1 en las zonas oscuras de las fotos, así que dentro de las secciones
+   con fondo se oscurecen (redefiniendo las variables del tema solo aquí,
+   para que text-ink, text-ink-soft y text-accent las recojan) y se añade un
+   halo fino color papel que aclara el fondo justo detrás de cada letra. */
 .parallax-content {
   position: relative;
   z-index: 2;
+  --color-ink: #1c1714;
+  --color-ink-soft: #2b2420;
+  --color-accent: #6e2c1b;
+  text-shadow:
+    0 0 1px var(--color-paper),
+    0 0 4px var(--color-paper),
+    0 0 12px color-mix(in srgb, var(--color-paper) 70%, transparent);
+}
+
+/* Los campos del formulario tienen su propio fondo, y un botón con hover
+   relleno ya no está sobre la foto: ahí el halo sobra. */
+.parallax-content :is(input, select, textarea),
+.parallax-content :is(a, button):hover {
+  text-shadow: none;
 }
 
 /* ---------- Parallax: movimiento (navegadores con soporte) ---------- */
