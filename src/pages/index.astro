@@ -5,8 +5,10 @@ import SeccionCeremonia from "../components/secciones/SeccionCeremonia.astro";
 import SeccionCelebracion from "../components/secciones/SeccionCelebracion.astro";
 import SeccionConfirmar from "../components/secciones/SeccionConfirmar.astro";
 import SeccionListaBodas from "../components/secciones/SeccionListaBodas.astro";
+import SeccionInformacion from "../components/secciones/SeccionInformacion.astro";
+import SeccionContacto from "../components/secciones/SeccionContacto.astro";
 
-// Varias secciones leen contenido editable (overrides, fotos, regalos) de la
+// Varias secciones leen contenido editable (textos, IBAN, fecha límite) de la
 // base de datos en cada petición, así que la página no se puede pre-renderizar.
 export const prerender = false;
 ---
@@ -17,4 +19,6 @@ export const prerender = false;
   <SeccionCelebracion lang="es" />
   <SeccionConfirmar lang="es" />
   <SeccionListaBodas lang="es" />
+  <SeccionInformacion lang="es" />
+  <SeccionContacto lang="es" />
 </LayoutBoda>

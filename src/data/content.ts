@@ -13,6 +13,8 @@ export const content = {
       celebracion: "Celebración",
       listaBodas: "Lista de bodas",
       confirmar: "Confirmar",
+      informacion: "Información",
+      contacto: "Contacto",
     },
     hero: {
       couple: "Carmen & José María",
@@ -73,9 +75,51 @@ export const content = {
       success: "¡Gracias! Hemos recibido vuestra confirmación.",
       error: "Algo ha fallado al enviar el formulario. Probad de nuevo en un momento.",
     },
+    informacion: {
+      eyebrow: "Preguntas frecuentes",
+      heading: "Información útil",
+      // Una pregunta con la respuesta vacía no se muestra en la web.
+      // {fecha} = fecha límite para confirmar (se pone en el panel); answerNoDeadline se usa mientras no la haya.
+      items: [
+        {
+          question: "¿A qué hora debo llegar a la ceremonia?",
+          answer: "La ceremonia empieza a las 18:00h. Os recomendamos llegar unos 30 minutos antes para poder llegar con calma, encontrar vuestro sitio y disfrutar del inicio de la celebración.",
+          answerNoDeadline: "",
+        },
+        {
+          question: "¿Hasta cuándo puedo confirmar asistencia?",
+          answer: "Os agradeceríamos que confirmaseis vuestra asistencia antes del {fecha} para poder organizar todos los detalles de nuestro gran día, así como proceder con el envío de las invitaciones.",
+          answerNoDeadline: "Os agradeceríamos que confirmaseis vuestra asistencia lo antes posible para poder organizar todos los detalles de nuestro gran día, así como proceder con el envío de las invitaciones.",
+        },
+        {
+          question: "¿Hay aparcamiento?",
+          // TODO: falta saber si hay aparcamiento cerca de la iglesia y del Casino.
+          answer: "",
+          answerNoDeadline: "",
+        },
+        {
+          question: "¿Puedo indicar alergias, menús especiales o necesidades alimentarias?",
+          answer: "Por supuesto. Podréis indicarnos cualquier alergia, intolerancia, menú especial o necesidad alimentaria en el formulario de confirmación de asistencia.",
+          answerNoDeadline: "",
+        },
+      ],
+    },
+    contacto: {
+      eyebrow: "Contacto",
+      heading: "¿Necesitas algo?",
+      body: "Si tenéis cualquier duda antes de la boda, estaremos encantados de ayudaros.",
+      // TODO: teléfonos. Mientras estén vacíos se muestra solo el nombre.
+      people: [
+        { name: "Carmen", phone: "" },
+        { name: "José María", phone: "" },
+      ],
+    },
     footer: {
+      monogram: "C & JM",
+      closing: "Estamos deseando celebrarlo con vosotros.",
       signature: "Carmen & José María",
-      contactLabel: "¿Alguna duda? Escribidnos",
+      place: "Madrid · 27 noviembre 2027",
+      backToTop: "Volver al inicio",
     },
   },
   en: {
@@ -90,6 +134,8 @@ export const content = {
       celebracion: "Celebration",
       listaBodas: "Gift list",
       confirmar: "RSVP",
+      informacion: "Information",
+      contacto: "Contact",
     },
     hero: {
       couple: "Carmen & José María",
@@ -148,9 +194,47 @@ export const content = {
       success: "Thank you! We've received your RSVP.",
       error: "Something went wrong sending the form. Please try again in a moment.",
     },
+    informacion: {
+      eyebrow: "Frequently asked questions",
+      heading: "Useful information",
+      items: [
+        {
+          question: "What time should I arrive at the ceremony?",
+          answer: "The ceremony starts at 6:00 pm. We recommend arriving about 30 minutes early so you can get there calmly, find your seat and enjoy the start of the celebration.",
+          answerNoDeadline: "",
+        },
+        {
+          question: "When is the RSVP deadline?",
+          answer: "We'd be grateful if you could confirm your attendance before {fecha} so we can organise every detail of our big day and send out the invitations.",
+          answerNoDeadline: "We'd be grateful if you could confirm your attendance as soon as possible so we can organise every detail of our big day and send out the invitations.",
+        },
+        {
+          question: "Is there parking?",
+          answer: "",
+          answerNoDeadline: "",
+        },
+        {
+          question: "Can I tell you about allergies, special menus or dietary needs?",
+          answer: "Of course. You can tell us about any allergy, intolerance, special menu or dietary need in the RSVP form.",
+          answerNoDeadline: "",
+        },
+      ],
+    },
+    contacto: {
+      eyebrow: "Contact",
+      heading: "Need anything?",
+      body: "If you have any questions before the wedding, we'll be happy to help.",
+      people: [
+        { name: "Carmen", phone: "" },
+        { name: "José María", phone: "" },
+      ],
+    },
     footer: {
+      monogram: "C & JM",
+      closing: "We can't wait to celebrate with you.",
       signature: "Carmen & José María",
-      contactLabel: "Any questions? Write to us",
+      place: "Madrid · 27 November 2027",
+      backToTop: "Back to top",
     },
   },
 } as const;
@@ -159,4 +243,3 @@ export function getContent(lang: Lang) {
   return content[lang];
 }
 
-export const contactEmail = "carmenyjosemaria@example.com";

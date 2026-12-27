@@ -680,3 +680,93 @@ body {
     color: var(--color-accent);
   }
 }
+
+/* ---------- Información útil: preguntas desplegables ---------- */
+
+@layer components {
+  .faq {
+    max-width: 45rem;
+    margin: 3.5rem auto 0;
+    border-top: 1px solid color-mix(in srgb, var(--color-accent) 18%, transparent);
+  }
+
+  .faq details {
+    border-bottom: 1px solid color-mix(in srgb, var(--color-accent) 18%, transparent);
+  }
+
+  .faq summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 0;
+    list-style: none;
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-size: clamp(1.05rem, 1rem + 0.3vw, 1.25rem);
+    line-height: 1.35;
+    color: var(--color-ink);
+  }
+
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* «+» que gira a «×» al abrir. */
+  .faq summary::after {
+    content: "+";
+    flex: none;
+    font-family: var(--font-body);
+    font-size: 1.4rem;
+    line-height: 1;
+    color: var(--color-accent);
+    transition: transform 0.25s;
+  }
+
+  .faq details[open] summary::after {
+    transform: rotate(45deg);
+  }
+
+  .faq details p {
+    padding: 0 2rem 1.4rem 0;
+    color: var(--color-ink-soft);
+  }
+}
+
+/* ---------- Contacto: caja clara sobre rayas ---------- */
+
+@layer components {
+  .contact-section {
+    padding: 5rem 0;
+    background: var(--color-paper)
+      repeating-linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--color-accent) 30%, transparent) 0 1px,
+        transparent 1px 10px
+      );
+  }
+
+  .contact-box {
+    width: 86%;
+    max-width: 55rem;
+    margin: 0 auto;
+    padding: 5rem 1.5rem;
+    background-color: var(--color-surface);
+    text-align: center;
+  }
+
+  @media (min-width: 768px) {
+    .contact-box {
+      padding: 6rem 4rem;
+    }
+  }
+
+  .contact-phone {
+    display: block;
+    margin-top: 0.75rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1.5rem, 1.2rem + 0.9vw, 1.85rem);
+    color: var(--color-accent);
+  }
+}

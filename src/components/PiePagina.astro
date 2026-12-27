@@ -1,6 +1,5 @@
 ---
 import { getContent, type Lang } from "../data/content";
-import { contactEmail } from "../data/content";
 
 interface Props {
   lang: Lang;
@@ -8,13 +7,16 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = getContent(lang);
+const prefix = lang === "en" ? "/en" : "";
 ---
 
-<footer class="border-t border-line mt-16">
-  <div class="mx-auto max-w-5xl px-5 py-12 text-center">
-    <p class="font-display italic text-xl text-ink mb-3">{t.footer.signature}</p>
-    <p class="text-sm text-ink-soft">
-      {t.footer.contactLabel} <a href={`mailto:${contactEmail}`} class="underline hover:text-accent">{contactEmail}</a>
-    </p>
-  </div>
+<footer class="border-t border-line bg-surface px-6 pt-18 pb-20 text-center flex flex-col items-center">
+  <p class="font-display italic text-[2.6rem] leading-none text-accent">{t.footer.monogram}</p>
+  <p class="mt-9 max-w-md font-display italic text-[clamp(1.2rem,1rem+0.6vw,1.5rem)] text-ink">{t.footer.closing}</p>
+  <span class="mt-9 block h-px w-12 bg-accent/60" aria-hidden="true"></span>
+  <p class="mt-8 font-display text-lg text-ink">{t.footer.signature}</p>
+  <p class="mt-2 text-xs tracking-[0.4em] uppercase text-ink-soft">{t.footer.place}</p>
+  <a href={`${prefix}#inicio`} class="mt-10 text-xs tracking-[0.4em] uppercase text-ink-soft hover:text-accent transition-colors">
+    {t.footer.backToTop} ↑
+  </a>
 </footer>

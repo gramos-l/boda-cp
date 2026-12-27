@@ -7,7 +7,9 @@ export type NavLabelKey =
   | "ceremonia"
   | "celebracion"
   | "listaBodas"
-  | "confirmar";
+  | "confirmar"
+  | "informacion"
+  | "contacto";
 
 export interface SectionDef {
   /** id del <section> y ancla de navegación, ej. "ceremonia" -> "#ceremonia" */
@@ -28,6 +30,8 @@ export const sections: SectionDef[] = [
   { id: "confirmar", navLabelKey: "confirmar", oldPath: "confirmar", inMenu: true },
   // Antes era una página propia; el menú la enlaza aparte, como botón.
   { id: "lista-bodas", navLabelKey: "listaBodas", oldPath: "lista-bodas", inMenu: false },
+  { id: "informacion", navLabelKey: "informacion", oldPath: null, inMenu: true },
+  { id: "contacto", navLabelKey: "contacto", oldPath: null, inMenu: true },
 ];
 
 // Rutas de secciones que ya no existen (Nosotros, Preboda, Alojamiento): los
