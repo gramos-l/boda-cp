@@ -1,4 +1,6 @@
 ---
+import { Image } from "astro:assets";
+import fondoRecepcion from "../../assets/048103bf-1bad-4c0e-b509-d8aee704e4c7.webp";
 import { getContent, type Lang } from "../../data/content";
 import { getOverrides } from "../../lib/content";
 
@@ -20,15 +22,15 @@ const confirmed = Boolean(venue);
 
 <section id="recepcion" class="parallax-section min-h-[100svh] py-16 border-t border-line flex flex-col items-center justify-center">
   <div class="parallax-bg-wrap" aria-hidden="true">
-    <img
-      src="/recursos_fotos/fondo_recepcion.jpg"
+    <Image
+      src={fondoRecepcion}
       alt=""
       class="parallax-bg-img"
       data-parallax-speed="bg"
       loading="lazy"
       decoding="async"
-      width="1920"
-      height="1200"
+      widths={[640, 1024, 1600, 2560]}
+      sizes="100vw"
     />
   </div>
   <div class="parallax-scrim" aria-hidden="true"></div>

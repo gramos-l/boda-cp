@@ -1,4 +1,6 @@
 ---
+import { Image } from "astro:assets";
+import fondoInicio from "../../assets/img_7601.webp";
 import { getContent, type Lang } from "../../data/content";
 import ContadorCuentaAtras from "../ContadorCuentaAtras.tsx";
 
@@ -13,15 +15,15 @@ const prefix = lang === "en" ? "/en" : "";
 
 <section id="inicio" class="parallax-section min-h-[100svh] px-5 py-20 flex flex-col items-center justify-center text-center">
   <div class="parallax-bg-wrap" aria-hidden="true">
-    <img
-      src="/recursos_fotos/fondo_hero.jpg"
+    <Image
+      src={fondoInicio}
       alt=""
       class="parallax-bg-img"
       data-parallax-speed="bg"
       loading="eager"
       decoding="async"
-      width="1920"
-      height="1400"
+      widths={[640, 1024, 1600, 2560]}
+      sizes="100vw"
     />
   </div>
   <div class="parallax-scrim" aria-hidden="true"></div>

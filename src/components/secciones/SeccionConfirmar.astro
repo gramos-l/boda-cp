@@ -1,4 +1,6 @@
 ---
+import { Image } from "astro:assets";
+import fondoConfirmar from "../../assets/00446ea3-e2e2-4ba6-9ca6-e9c085ecf883.webp";
 import { getContent, type Lang } from "../../data/content";
 import FormularioConfirmacion from "../FormularioConfirmacion.tsx";
 
@@ -12,15 +14,15 @@ const t = getContent(lang);
 
 <section id="confirmar" class="parallax-section min-h-[100svh] py-16 border-t border-line flex flex-col justify-center">
   <div class="parallax-bg-wrap" aria-hidden="true">
-    <img
-      src="/recursos_fotos/foto_1.jpg"
+    <Image
+      src={fondoConfirmar}
       alt=""
       class="parallax-bg-img"
       data-parallax-speed="bg"
       loading="lazy"
       decoding="async"
-      width="1200"
-      height="1500"
+      widths={[640, 1024, 1600, 2560]}
+      sizes="100vw"
     />
   </div>
   <div class="parallax-scrim" aria-hidden="true"></div>
