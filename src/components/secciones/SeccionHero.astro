@@ -1,8 +1,8 @@
 ---
-import { Image } from "astro:assets";
-import fondoInicio from "../../assets/img_7601.webp";
+import FondoSeccion from "../FondoSeccion.astro";
 import type { Lang } from "../../data/content";
 import { getTexts } from "../../lib/texts";
+import { getSlot } from "../../lib/sectionMedia";
 
 interface Props {
   lang: Lang;
@@ -11,6 +11,7 @@ interface Props {
 const { lang } = Astro.props;
 const t = await getTexts(Astro.locals, lang);
 const prefix = lang === "en" ? "/en" : "";
+const { settings, image } = await getSlot(Astro.locals, "inicio");
 ---
 
 <!--
@@ -18,18 +19,7 @@ const prefix = lang === "en" ? "/en" : "";
   un degradado que oscurece la parte de abajo, donde va el texto en color claro.
 -->
 <section id="inicio" class="parallax-section hero-section">
-  <div class="parallax-bg-wrap" aria-hidden="true">
-    <Image
-      src={fondoInicio}
-      alt=""
-      class="parallax-bg-img"
-      data-parallax-speed="bg"
-      loading="eager"
-      decoding="async"
-      widths={[640, 1024, 1600, 2560]}
-      sizes="100vw"
-    />
-  </div>
+  <FondoSeccion image={image} opacity={settings.opacity} veil={false} eager />
   <div class="hero-gradient" aria-hidden="true"></div>
 
   <div class="hero-content">

@@ -2,7 +2,7 @@
 import BloqueLugar from "../BloqueLugar.astro";
 import type { Lang } from "../../data/content";
 import { getTexts } from "../../lib/texts";
-import iglesiaCeremonia from "../../assets/iglesia-ceremonia.png";
+import { getSlot } from "../../lib/sectionMedia";
 
 interface Props {
   lang: Lang;
@@ -10,13 +10,15 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = await getTexts(Astro.locals, lang);
+const { settings, image } = await getSlot(Astro.locals, "ceremonia");
 ---
 
 <BloqueLugar
   id="ceremonia"
   eyebrow={t.ceremonia.eyebrow}
   heading={t.ceremonia.heading}
-  image={iglesiaCeremonia}
+  image={image}
+  opacity={settings.opacity}
   imageAlt={t.ceremonia.imageAlt}
   venue={t.ceremonia.venue}
   address={t.ceremonia.address}

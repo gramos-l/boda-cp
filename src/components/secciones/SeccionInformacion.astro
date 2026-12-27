@@ -1,5 +1,7 @@
 ---
+import FondoSeccion from "../FondoSeccion.astro";
 import type { Lang } from "../../data/content";
+import { getSlot } from "../../lib/sectionMedia";
 import { getTexts, withDeadline } from "../../lib/texts";
 
 interface Props {
@@ -8,6 +10,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = await getTexts(Astro.locals, lang);
+const { settings, image } = await getSlot(Astro.locals, "informacion");
 
 // Las respuestas con {fecha} usan la fecha límite; una pregunta cuya respuesta
 // queda vacía (p. ej. el aparcamiento) no se publica.
@@ -19,8 +22,9 @@ const items = t.informacion.items
   .filter((item) => item.answer.trim() !== "");
 ---
 
-<section id="informacion" class="py-28 bg-paper">
-  <div class="mx-auto max-w-[46rem] px-6">
+<section id="informacion" class:list={["py-28 bg-paper", { "parallax-section": image }]}>
+  <FondoSeccion image={image} opacity={settings.opacity} />
+  <div class:list={["mx-auto max-w-[46rem] px-6", { "parallax-content": image }]}>
     <div class="text-center" data-reveal="title">
       <p class="section-eyebrow">{t.informacion.eyebrow}</p>
       <h2 class="section-title">{t.informacion.heading}</h2>

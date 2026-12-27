@@ -1,5 +1,7 @@
 ---
+import FondoSeccion from "../FondoSeccion.astro";
 import type { Lang } from "../../data/content";
+import { getSlot } from "../../lib/sectionMedia";
 import { getTexts } from "../../lib/texts";
 
 interface Props {
@@ -8,11 +10,13 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = await getTexts(Astro.locals, lang);
+const { settings, image } = await getSlot(Astro.locals, "lista-bodas");
 const iban = t.listaBodas.iban;
 ---
 
-<section id="lista-bodas" class="py-28 bg-surface">
-  <div class="mx-auto max-w-[46rem] px-6 text-center" data-reveal="text">
+<section id="lista-bodas" class:list={["py-28 bg-surface", { "parallax-section": image }]}>
+  <FondoSeccion image={image} opacity={settings.opacity} />
+  <div class:list={["mx-auto max-w-[46rem] px-6 text-center", { "parallax-content": image }]} data-reveal="text">
     <p class="section-eyebrow">{t.listaBodas.eyebrow}</p>
     <h2 class="section-title">{t.listaBodas.heading}</h2>
     <p class="mx-auto mt-8 max-w-[34rem] text-ink-soft">{t.listaBodas.body}</p>

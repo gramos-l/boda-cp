@@ -770,3 +770,17 @@ body {
     color: var(--color-accent);
   }
 }
+
+/* Una foto puesta desde el panel en lugar de una acuarela: recortada a 2:3. */
+@layer components {
+  .venue-img--photo img {
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+  }
+}
+
+@layer components {
+  .contact-section--photo {
+    background: var(--color-paper);
+  }
+}

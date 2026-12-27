@@ -1,8 +1,8 @@
 ---
-import { Image } from "astro:assets";
-import fondoConfirmar from "../../assets/00446ea3-e2e2-4ba6-9ca6-e9c085ecf883.webp";
+import FondoSeccion from "../FondoSeccion.astro";
 import type { Lang } from "../../data/content";
 import { getTexts, withDeadline } from "../../lib/texts";
+import { getSlot } from "../../lib/sectionMedia";
 import FormularioConfirmacion from "../FormularioConfirmacion.tsx";
 
 interface Props {
@@ -11,25 +11,17 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = await getTexts(Astro.locals, lang);
+const { settings, image } = await getSlot(Astro.locals, "confirmar");
 const intro = withDeadline(t.confirmar.body, t.confirmar.bodyNoDeadline, t.confirmar.deadline);
 ---
 
-<section id="confirmar" class="parallax-section min-h-[100svh] py-24 flex flex-col justify-center">
-  <div class="parallax-bg-wrap" aria-hidden="true">
-    <Image
-      src={fondoConfirmar}
-      alt=""
-      class="parallax-bg-img"
-      data-parallax-speed="bg"
-      loading="lazy"
-      decoding="async"
-      widths={[640, 1024, 1600, 2560]}
-      sizes="100vw"
-    />
-  </div>
-  <div class="parallax-scrim" aria-hidden="true"></div>
+<section
+  id="confirmar"
+  class:list={["min-h-[100svh] py-24 flex flex-col justify-center", image ? "parallax-section" : "bg-paper"]}
+>
+  <FondoSeccion image={image} opacity={settings.opacity} />
 
-  <div class="parallax-content mx-auto w-full max-w-[46rem] px-6">
+  <div class:list={["mx-auto w-full max-w-[46rem] px-6", { "parallax-content": image }]}>
     <div class="text-center" data-reveal="title">
       <p class="section-eyebrow">{t.confirmar.eyebrow}</p>
       <h2 class="section-title">{t.confirmar.heading}</h2>
