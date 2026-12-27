@@ -1,7 +1,7 @@
 ---
 import BloqueLugar from "../BloqueLugar.astro";
-import { getContent, type Lang } from "../../data/content";
-import { getOverrides } from "../../lib/content";
+import type { Lang } from "../../data/content";
+import { getTexts } from "../../lib/texts";
 import iglesiaCeremonia from "../../assets/iglesia-ceremonia.png";
 
 interface Props {
@@ -9,10 +9,7 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const t = getContent(lang);
-const overrides = await getOverrides();
-// La hora se puede cambiar desde /admin/contenido sin tocar el código.
-const time = overrides.ceremonia_time || t.ceremonia.time;
+const t = await getTexts(Astro.locals, lang);
 ---
 
 <BloqueLugar
@@ -23,7 +20,7 @@ const time = overrides.ceremonia_time || t.ceremonia.time;
   imageAlt={t.ceremonia.imageAlt}
   venue={t.ceremonia.venue}
   address={t.ceremonia.address}
-  time={time}
+  time={t.ceremonia.time}
   mapQuery={t.ceremonia.mapQuery}
   mapCta={t.ceremonia.mapCta}
 />

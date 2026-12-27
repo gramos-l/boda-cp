@@ -1,6 +1,6 @@
 import { getDb } from "./db";
 
-export async function getOverrides(): Promise<Record<string, string>> {
+async function loadSiteContent(): Promise<Record<string, string>> {
   const sql = getDb();
   if (!sql) return {};
 
@@ -13,6 +13,17 @@ export async function getOverrides(): Promise<Record<string, string>> {
   } catch {
     return {};
   }
+}
+
+/**
+ * Todo lo editable de site_content (textos, ajustes de secciones...). Se lee
+ * una sola vez por petición y se guarda en Astro.locals, así las secciones de
+ * la página no repiten la consulta. No se guarda entre peticiones: lo que se
+ * cambia en el panel se ve en la siguiente visita.
+ */
+export function getSiteContent(locals: App.Locals): Promise<Record<string, string>> {
+  locals.siteContent ??= loadSiteContent();
+  return locals.siteContent;
 }
 
 export interface Photo {
@@ -32,13 +43,4 @@ export async function getPhotos(): Promise<Photo[]> {
   } catch {
     return [];
   }
-}
-
-/**
- * Texto con la fecha límite para confirmar asistencia. La fecha se escribe en
- * /admin/contenido (rsvp_deadline_es / rsvp_deadline_en); mientras esté vacía
- * se usa el texto alternativo sin fecha, para no publicar un hueco.
- */
-export function withDeadline(template: string, withoutDeadline: string, deadline: string | undefined): string {
-  return deadline ? template.replace("{fecha}", deadline) : withoutDeadline;
 }

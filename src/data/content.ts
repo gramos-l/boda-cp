@@ -48,7 +48,7 @@ export const content = {
       eyebrow: "Lista de bodas",
       heading: "Un regalo",
       body: "Vuestra presencia es el mejor regalo. Si además queréis tener un detalle con nosotros, os dejamos por aquí nuestro número de cuenta. Gracias por acompañarnos en el comienzo de esta nueva etapa.",
-      // TODO: IBAN real. Se puede poner desde /admin/contenido sin tocar el código.
+      // TODO: IBAN real. Se puede poner desde el panel (Textos) sin tocar el código.
       iban: "ESXX XXXX XXXX XXXX XXXX XXXX",
       copy: "Copiar IBAN",
       copied: "Copiado",
@@ -56,8 +56,10 @@ export const content = {
     confirmar: {
       eyebrow: "RSVP",
       heading: "Confirmación de asistencia",
-      // {fecha} se sustituye por la fecha límite que se pone en /admin/contenido.
-      // TODO: mientras no haya fecha límite se muestra bodyNoDeadline.
+      // TODO: fecha límite para confirmar (ej. «15 de octubre de 2027»). Se pone desde
+      // el panel; {fecha} en los textos se sustituye por ella y, mientras esté vacía,
+      // se usan las versiones «NoDeadline».
+      deadline: "",
       body: "Os agradeceríamos que confirmaseis vuestra asistencia antes del {fecha} para poder organizar todos los detalles de nuestro gran día.",
       bodyNoDeadline: "Os agradeceríamos que confirmaseis vuestra asistencia lo antes posible para poder organizar todos los detalles de nuestro gran día.",
       fields: {
@@ -79,7 +81,7 @@ export const content = {
       eyebrow: "Preguntas frecuentes",
       heading: "Información útil",
       // Una pregunta con la respuesta vacía no se muestra en la web.
-      // {fecha} = fecha límite para confirmar (se pone en el panel); answerNoDeadline se usa mientras no la haya.
+      // {fecha} = confirmar.deadline; answerNoDeadline se usa mientras no la haya.
       items: [
         {
           question: "¿A qué hora debo llegar a la ceremonia?",
@@ -176,7 +178,7 @@ export const content = {
     confirmar: {
       eyebrow: "RSVP",
       heading: "Please confirm your attendance",
-      // {fecha} is replaced with the deadline set in /admin/contenido.
+      deadline: "",
       body: "We'd be grateful if you could confirm your attendance before {fecha} so we can organise every detail of our big day.",
       bodyNoDeadline: "We'd be grateful if you could confirm your attendance as soon as possible so we can organise every detail of our big day.",
       fields: {
@@ -239,7 +241,4 @@ export const content = {
   },
 } as const;
 
-export function getContent(lang: Lang) {
-  return content[lang];
-}
 

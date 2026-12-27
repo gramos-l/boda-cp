@@ -1,22 +1,20 @@
 ---
-import { getContent, type Lang } from "../../data/content";
-import { getOverrides, withDeadline } from "../../lib/content";
+import type { Lang } from "../../data/content";
+import { getTexts, withDeadline } from "../../lib/texts";
 
 interface Props {
   lang: Lang;
 }
 
 const { lang } = Astro.props;
-const t = getContent(lang);
-const overrides = await getOverrides();
-const deadline = overrides[`rsvp_deadline_${lang}`];
+const t = await getTexts(Astro.locals, lang);
 
-// Solo las respuestas que llevan {fecha} dependen de la fecha límite; una
-// pregunta cuya respuesta queda vacía (p. ej. el aparcamiento) no se publica.
+// Las respuestas con {fecha} usan la fecha límite; una pregunta cuya respuesta
+// queda vacía (p. ej. el aparcamiento) no se publica.
 const items = t.informacion.items
   .map((item) => ({
     question: item.question,
-    answer: item.answer.includes("{fecha}") ? withDeadline(item.answer, item.answerNoDeadline, deadline) : item.answer,
+    answer: withDeadline(item.answer, item.answerNoDeadline, t.confirmar.deadline),
   }))
   .filter((item) => item.answer.trim() !== "");
 ---

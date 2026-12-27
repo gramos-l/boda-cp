@@ -1,5 +1,6 @@
 ---
-import { getContent, type Lang } from "../data/content";
+import type { Lang } from "../data/content";
+import { getTexts } from "../lib/texts";
 import { sections } from "../data/sections";
 
 interface Props {
@@ -7,7 +8,7 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const t = getContent(lang);
+const t = await getTexts(Astro.locals, lang);
 const prefix = lang === "en" ? "/en" : "";
 
 const links = sections

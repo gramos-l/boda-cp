@@ -1,12 +1,13 @@
 ---
-import { getContent, type Lang } from "../data/content";
+import type { Lang } from "../data/content";
+import { getTexts } from "../lib/texts";
 
 interface Props {
   lang: Lang;
 }
 
 const { lang } = Astro.props;
-const t = getContent(lang);
+const t = await getTexts(Astro.locals, lang);
 const prefix = lang === "en" ? "/en" : "";
 ---
 

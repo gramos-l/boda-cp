@@ -1,6 +1,7 @@
 ---
 import BloqueLugar from "../BloqueLugar.astro";
-import { getContent, type Lang } from "../../data/content";
+import type { Lang } from "../../data/content";
+import { getTexts } from "../../lib/texts";
 import casinoMadrid from "../../assets/edificio-acuarela.png";
 
 interface Props {
@@ -8,7 +9,7 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const t = getContent(lang);
+const t = await getTexts(Astro.locals, lang);
 ---
 
 <BloqueLugar

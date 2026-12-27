@@ -1,15 +1,14 @@
 ---
-import { getContent, type Lang } from "../../data/content";
-import { getOverrides } from "../../lib/content";
+import type { Lang } from "../../data/content";
+import { getTexts } from "../../lib/texts";
 
 interface Props {
   lang: Lang;
 }
 
 const { lang } = Astro.props;
-const t = getContent(lang);
-const overrides = await getOverrides();
-const iban = overrides.iban || t.listaBodas.iban;
+const t = await getTexts(Astro.locals, lang);
+const iban = t.listaBodas.iban;
 ---
 
 <section id="lista-bodas" class="py-28 bg-surface">
