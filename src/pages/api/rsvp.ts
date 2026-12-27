@@ -24,15 +24,15 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   const lang = body.lang === "en" ? "en" : "es";
-  const bus = body.bus === "yes" || body.bus === "no" ? body.bus : null;
-  const preboda = body.preboda === "yes" || body.preboda === "no" ? body.preboda : null;
   const allergies = typeof body.allergies === "string" ? body.allergies.trim() || null : null;
   const message = typeof body.message === "string" ? body.message.trim() || null : null;
 
+  // bus y preboda ya no se preguntan: las columnas se quedan (con lo que ya
+  // hubiera guardado) pero las respuestas nuevas no las rellenan.
   try {
     await sql`
-      insert into rsvps (lang, name, attending, bus, preboda, allergies, message)
-      values (${lang}, ${name}, ${attending}, ${bus}, ${preboda}, ${allergies}, ${message})
+      insert into rsvps (lang, name, attending, allergies, message)
+      values (${lang}, ${name}, ${attending}, ${allergies}, ${message})
     `;
   } catch {
     return new Response(JSON.stringify({ error: "insert_failed" }), { status: 500 });

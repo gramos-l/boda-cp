@@ -61,3 +61,12 @@ export async function getPhotos(): Promise<Photo[]> {
     return [];
   }
 }
+
+/**
+ * Texto con la fecha límite para confirmar asistencia. La fecha se escribe en
+ * /admin/contenido (rsvp_deadline_es / rsvp_deadline_en); mientras esté vacía
+ * se usa el texto alternativo sin fecha, para no publicar un hueco.
+ */
+export function withDeadline(template: string, withoutDeadline: string, deadline: string | undefined): string {
+  return deadline ? template.replace("{fecha}", deadline) : withoutDeadline;
+}

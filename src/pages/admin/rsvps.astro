@@ -7,7 +7,7 @@ export const prerender = false;
 const sql = getDb();
 const rsvps = sql
   ? ((await sql`
-      select id, created_at, lang, name, attending, bus, preboda, allergies, message
+      select id, created_at, lang, name, attending, allergies, message
       from rsvps
       order by created_at desc
     `) as Array<{
@@ -16,8 +16,6 @@ const rsvps = sql
       lang: string;
       name: string;
       attending: string;
-      bus: string | null;
-      preboda: string | null;
       allergies: string | null;
       message: string | null;
     }>)
@@ -56,8 +54,6 @@ function yesNo(value: string | null) {
           <th class="px-3 py-2 text-[10px] tracking-wider uppercase text-ink-soft">Fecha</th>
           <th class="px-3 py-2 text-[10px] tracking-wider uppercase text-ink-soft">Nombre</th>
           <th class="px-3 py-2 text-[10px] tracking-wider uppercase text-ink-soft">Asiste</th>
-          <th class="px-3 py-2 text-[10px] tracking-wider uppercase text-ink-soft">Bus</th>
-          <th class="px-3 py-2 text-[10px] tracking-wider uppercase text-ink-soft">Preboda</th>
           <th class="px-3 py-2 text-[10px] tracking-wider uppercase text-ink-soft">Alergias</th>
           <th class="px-3 py-2 text-[10px] tracking-wider uppercase text-ink-soft">Mensaje</th>
         </tr>
@@ -69,8 +65,6 @@ function yesNo(value: string | null) {
               <td class="px-3 py-2 whitespace-nowrap text-ink-soft tabular-nums">{formatDate(r.created_at)}</td>
               <td class="px-3 py-2 text-ink">{r.name}</td>
               <td class="px-3 py-2">{yesNo(r.attending)}</td>
-              <td class="px-3 py-2">{yesNo(r.bus)}</td>
-              <td class="px-3 py-2">{yesNo(r.preboda)}</td>
               <td class="px-3 py-2 text-ink-soft">{r.allergies || "—"}</td>
               <td class="px-3 py-2 text-ink-soft max-w-xs">{r.message || "—"}</td>
             </tr>
@@ -79,7 +73,7 @@ function yesNo(value: string | null) {
         {
           rsvps.length === 0 && (
             <tr>
-              <td colspan="7" class="px-3 py-6 text-center text-ink-soft">
+              <td colspan="5" class="px-3 py-6 text-center text-ink-soft">
                 Todavía no hay respuestas.
               </td>
             </tr>
