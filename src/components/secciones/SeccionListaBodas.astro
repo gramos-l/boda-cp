@@ -1,7 +1,6 @@
 ---
 import { getContent, type Lang } from "../../data/content";
-import { getOverrides, getGiftItems } from "../../lib/content";
-import type { GiftItem } from "../../data/content";
+import { getOverrides } from "../../lib/content";
 
 interface Props {
   lang: Lang;
@@ -10,77 +9,56 @@ interface Props {
 const { lang } = Astro.props;
 const t = getContent(lang);
 const overrides = await getOverrides();
-const dbGiftList = await getGiftItems(lang);
-const giftList = dbGiftList.length > 0 ? dbGiftList : t.listaBodas.giftList;
 const iban = overrides.iban || t.listaBodas.iban;
-
-const groups: Array<{ category: string; items: GiftItem[] }> = [];
-for (const item of giftList) {
-  const existing = groups.find((group) => group.category === item.category);
-  if (existing) {
-    existing.items.push(item);
-  } else {
-    groups.push({ category: item.category, items: [item] });
-  }
-}
-
-function formatPrice(price: number, currency: string) {
-  if (price === 0) return "";
-  return `${price.toLocaleString(lang === "en" ? "en-GB" : "es-ES")} ${currency}`;
-}
 ---
 
-<section id="lista-bodas" class="parallax-section min-h-[80svh] py-16 border-t border-line flex flex-col justify-center">
-  <div class="parallax-bg-wrap" aria-hidden="true">
-    <img
-      src="/recursos_fotos/foto_2.jpg"
-      alt=""
-      class="parallax-bg-img"
-      data-parallax-speed="bg"
-      loading="lazy"
-      decoding="async"
-      width="1200"
-      height="1500"
-    />
-  </div>
-  <div class="parallax-scrim" aria-hidden="true"></div>
+<section id="lista-bodas" class="py-28 bg-surface">
+  <div class="mx-auto max-w-[46rem] px-6 text-center" data-reveal="text">
+    <p class="section-eyebrow">{t.listaBodas.eyebrow}</p>
+    <h2 class="section-title">{t.listaBodas.heading}</h2>
+    <p class="mx-auto mt-8 max-w-[34rem] text-ink-soft">{t.listaBodas.body}</p>
 
-  <div class="parallax-content mx-auto max-w-2xl px-5">
-    <div class="text-center mb-10">
-      <div data-reveal="subtitle">
-        <p class="fluid-small tracking-wider uppercase text-accent mb-2">{t.listaBodas.title}</p>
-      </div>
-      <div data-reveal="title">
-        <h2 class="parallax-title font-display italic text-ink mb-4" data-parallax-speed="title">{t.listaBodas.heading}</h2>
-      </div>
-      <div data-reveal="text">
-        <p class="parallax-text fluid-prose mx-auto text-ink-soft" data-parallax-speed="text">{t.listaBodas.body}</p>
-      </div>
-    </div>
+    <p class="gift-iban">{iban}</p>
 
-    <div class="flex flex-col gap-10 mb-12">
-      {
-        groups.map((group) => (
-          <div>
-            <p class="text-[11px] tracking-[0.15em] uppercase text-accent mb-3">{group.category}</p>
-            <ul class="flex flex-col divide-y divide-line border-y border-line">
-              {group.items.map((item) => (
-                <li class="flex items-baseline justify-between gap-4 py-3">
-                  <p class="font-display italic text-lg text-ink">{item.name}</p>
-                  <span class="text-sm text-ink-soft tabular-nums whitespace-nowrap">
-                    {formatPrice(item.price, t.listaBodas.currency)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))
-      }
-    </div>
-
-    <div class="text-center" data-reveal="text" style="--reveal-delay: 240ms">
-      <p class="text-ink-soft mb-2">{t.listaBodas.ibanNote}</p>
-      <p class="font-display italic text-xl text-ink tabular-nums">{iban}</p>
-    </div>
+    <button type="button" class="button-outline mt-12" data-copy-iban={iban} data-copied-label={t.listaBodas.copied}>
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect width="14" height="14" x="8" y="8" rx="2"></rect>
+        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+      </svg>
+      <span data-copy-label>{t.listaBodas.copy}</span>
+    </button>
+    <p class="sr-only" role="status" data-copy-status></p>
   </div>
 </section>
+
+<script>
+  // Copia el IBAN sin espacios (así se pega bien en la app del banco) y avisa
+  // un momento con «Copiado», también al lector de pantalla.
+  function setupCopyIban() {
+    const button = document.querySelector<HTMLButtonElement>("[data-copy-iban]");
+    if (!button || button.dataset.ready) return;
+    button.dataset.ready = "1";
+    const label = button.querySelector<HTMLElement>("[data-copy-label]");
+    const status = document.querySelector<HTMLElement>("[data-copy-status]");
+    const original = label?.textContent ?? "";
+
+    button.addEventListener("click", async () => {
+      const iban = (button.dataset.copyIban ?? "").replace(/\s+/g, "");
+      try {
+        await navigator.clipboard.writeText(iban);
+      } catch {
+        return;
+      }
+      const copied = button.dataset.copiedLabel ?? "";
+      if (label) label.textContent = copied;
+      if (status) status.textContent = copied;
+      setTimeout(() => {
+        if (label) label.textContent = original;
+        if (status) status.textContent = "";
+      }, 1800);
+    });
+  }
+
+  setupCopyIban();
+  document.addEventListener("astro:after-swap", setupCopyIban);
+</script>

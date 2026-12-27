@@ -14,9 +14,8 @@ const links = sections
   .filter((section) => section.inMenu)
   .map((section) => ({ id: section.id, href: `${prefix}#${section.id}`, label: t.nav[section.navLabelKey] }));
 
-// La lista de bodas vive en su propia página (no es una sección de scroll),
-// así que se enlaza aparte, como botón, en vez de ir mezclada con las anclas.
-const listaBodasHref = `${prefix}/lista-bodas`;
+// La lista de bodas va destacada como botón, aparte de los enlaces del menú.
+const listaBodasHref = `${prefix}#lista-bodas`;
 const listaBodasLabel = t.nav.listaBodas;
 
 // Las dos versiones de idioma son dos páginas largas independientes (/ y /en);

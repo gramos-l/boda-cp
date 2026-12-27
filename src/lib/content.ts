@@ -1,5 +1,4 @@
 import { getDb } from "./db";
-import type { GiftItem } from "../data/content";
 
 export async function getOverrides(): Promise<Record<string, string>> {
   const sql = getDb();
@@ -13,33 +12,6 @@ export async function getOverrides(): Promise<Record<string, string>> {
     return Object.fromEntries(rows.map((row) => [row.key, row.value]));
   } catch {
     return {};
-  }
-}
-
-export async function getGiftItems(lang: "es" | "en"): Promise<GiftItem[]> {
-  const sql = getDb();
-  if (!sql) return [];
-
-  try {
-    const rows = (await sql`
-      select category_es, category_en, name_es, name_en, price
-      from gift_items
-      order by position asc, created_at asc
-    `) as Array<{
-      category_es: string;
-      category_en: string;
-      name_es: string;
-      name_en: string;
-      price: string;
-    }>;
-
-    return rows.map((row) => ({
-      category: lang === "en" ? row.category_en : row.category_es,
-      name: lang === "en" ? row.name_en : row.name_es,
-      price: Number(row.price),
-    }));
-  } catch {
-    return [];
   }
 }
 

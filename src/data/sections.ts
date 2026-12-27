@@ -26,6 +26,8 @@ export const sections: SectionDef[] = [
   // Celebración sustituye a la antigua Recepción: /recepcion lleva aquí.
   { id: "celebracion", navLabelKey: "celebracion", oldPath: "recepcion", inMenu: true },
   { id: "confirmar", navLabelKey: "confirmar", oldPath: "confirmar", inMenu: true },
+  // Antes era una página propia; el menú la enlaza aparte, como botón.
+  { id: "lista-bodas", navLabelKey: "listaBodas", oldPath: "lista-bodas", inMenu: false },
 ];
 
 // Rutas de secciones que ya no existen (Nosotros, Preboda, Alojamiento): los
