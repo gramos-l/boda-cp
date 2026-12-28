@@ -1,14 +1,8 @@
 ---
-import type { Lang } from "../data/content";
 import { getTexts } from "../lib/texts";
 
-interface Props {
-  lang: Lang;
-}
 
-const { lang } = Astro.props;
-const t = await getTexts(Astro.locals, lang);
-const prefix = lang === "en" ? "/en" : "";
+const t = await getTexts(Astro.locals);
 ---
 
 <footer class="border-t border-line bg-surface px-6 pt-18 pb-20 text-center flex flex-col items-center">
@@ -17,7 +11,7 @@ const prefix = lang === "en" ? "/en" : "";
   <span class="mt-9 block h-px w-12 bg-accent/60" aria-hidden="true"></span>
   <p class="mt-8 font-display text-lg text-ink">{t.footer.signature}</p>
   <p class="mt-2 text-xs tracking-[0.4em] uppercase text-ink-soft">{t.footer.place}</p>
-  <a href={`${prefix}#inicio`} class="mt-10 text-xs tracking-[0.4em] uppercase text-ink-soft hover:text-accent transition-colors">
+  <a href={`#inicio`} class="mt-10 text-xs tracking-[0.4em] uppercase text-ink-soft hover:text-accent transition-colors">
     {t.footer.backToTop} ↑
   </a>
 </footer>

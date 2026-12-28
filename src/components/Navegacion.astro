@@ -1,15 +1,8 @@
 ---
-import type { Lang } from "../data/content";
 import { getTexts } from "../lib/texts";
-import { customText, getLayout, navKeyOf } from "../lib/pageLayout";
+import { getLayout, navKeyOf } from "../lib/pageLayout";
 
-interface Props {
-  lang: Lang;
-}
-
-const { lang } = Astro.props;
-const t = await getTexts(Astro.locals, lang);
-const prefix = lang === "en" ? "/en" : "";
+const t = await getTexts(Astro.locals);
 const layout = (await getLayout(Astro.locals)).filter((item) => item.visible);
 
 // Enlaces del menú en el orden de /admin/estructura. La lista de bodas va
@@ -19,31 +12,25 @@ const links = layout
   .map((item) => {
     const key = navKeyOf(item.id);
     const label = item.custom
-      ? customText(item.custom, lang, "navLabel") || customText(item.custom, lang, "heading")
+      ? item.custom.texts.navLabel || item.custom.texts.heading
       : key
         ? t.nav[key]
         : item.id;
-    return { id: item.id, href: `${prefix}#${item.id}`, label };
+    return { id: item.id, href: `#${item.id}`, label };
   })
   .filter((link) => link.label);
 
 const showListaBodas = layout.some((item) => item.id === "lista-bodas" && item.inMenu);
-const listaBodasHref = `${prefix}#lista-bodas`;
+const listaBodasHref = `#lista-bodas`;
 const listaBodasLabel = t.nav.listaBodas;
 
-// Las dos versiones de idioma son dos páginas largas independientes (/ y /en);
-// cambiar de idioma lleva a la misma ancla dentro de la otra página.
-const currentHash = Astro.url.hash || "";
-const esHref = `/${currentHash}`;
-const enHref = `/en${currentHash}`;
-
-const menuLabel = lang === "en" ? "Menu" : "Menú";
-const closeLabel = lang === "en" ? "Close menu" : "Cerrar menú";
+const menuLabel = "Menú";
+const closeLabel = "Cerrar menú";
 ---
 
 <header class="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur-sm">
   <div class="mx-auto max-w-6xl px-5 py-4 flex items-center justify-between gap-4">
-    <a href={`${prefix}#inicio`} class="font-display italic text-xl text-ink shrink-0">
+    <a href={`#inicio`} class="font-display italic text-xl text-ink shrink-0">
       {t.hero.couple}
     </a>
 
@@ -63,21 +50,6 @@ const closeLabel = lang === "en" ? "Close menu" : "Cerrar menú";
         {listaBodasLabel}
       </a>}
 
-      <div class="hidden lg:flex items-center gap-2 text-xs tracking-wider uppercase">
-        <a
-          href={esHref}
-          class={lang === "es" ? "text-ink font-semibold" : "text-ink-soft hover:text-accent"}
-        >
-          ES
-        </a>
-        <span class="text-line">/</span>
-        <a
-          href={enHref}
-          class={lang === "en" ? "text-ink font-semibold" : "text-ink-soft hover:text-accent"}
-        >
-          EN
-        </a>
-      </div>
 
       <button
         type="button"
@@ -110,21 +82,6 @@ const closeLabel = lang === "en" ? "Close menu" : "Cerrar menú";
     >
       {listaBodasLabel}
     </a>}
-    <div class="flex items-center gap-2 pt-3 mt-2 border-t border-line text-xs">
-      <a
-        href={esHref}
-        class={lang === "es" ? "text-ink font-semibold" : "text-ink-soft hover:text-accent"}
-      >
-        ES
-      </a>
-      <span class="text-line">/</span>
-      <a
-        href={enHref}
-        class={lang === "en" ? "text-ink font-semibold" : "text-ink-soft hover:text-accent"}
-      >
-        EN
-      </a>
-    </div>
   </nav>
 </header>
 

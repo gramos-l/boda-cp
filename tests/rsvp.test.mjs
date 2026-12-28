@@ -127,3 +127,23 @@ test("formato de texto con dos preguntas del mismo título: cada línea a su col
   assert.equal(row.slots[4], "Sí");
   assert.equal(row.slots[6], "Pepe");
 });
+
+test("formulario guardado en el formato antiguo bilingüe: se queda el español", () => {
+  const form = F.normalizeForm([
+    { slot: 1, type: "text", label: { es: "Nombre", en: "Name" }, placeholder: { es: "", en: "Your name" }, excelTitle: "Nombre" },
+    { slot: 2, type: "choice", label: { es: "¿Vienes?", en: "Coming?" }, options: [{ value: "yes", es: "Claro", en: "Sure" }, { value: "no", es: "", en: "No way" }], excelTitle: "Asistencia" },
+  ]);
+  assert.equal(form[0].label, "Nombre");
+  assert.equal(form[0].placeholder, "Your name", "si no había español, se usa el inglés");
+  assert.deepEqual(form[1].options.map((o) => o.label), ["Claro", "No way"], "cada opción: español, o inglés si estaba vacío");
+});
+
+test("sección nueva guardada en el formato antiguo bilingüe: se queda el español", async () => {
+  const L = await vite.ssrLoadModule("/src/lib/pageLayout.ts");
+  const [, extra] = L.normalizeLayout([
+    { id: "inicio", visible: true },
+    { id: "extra-a1", visible: true, inMenu: true, custom: { texts: { es: { heading: "Vestimenta", body: "" }, en: { heading: "Dress code", body: "Formal" } } } },
+  ]);
+  assert.equal(extra.custom.texts.heading, "Vestimenta");
+  assert.equal(extra.custom.texts.body, "Formal");
+});

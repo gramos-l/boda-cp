@@ -7,7 +7,6 @@
 
 import { getSiteContent } from "./content";
 import { sections as builtinSections, type NavLabelKey } from "../data/sections";
-import type { Lang } from "../data/content";
 
 export const LAYOUT_KEY = "sections:layout";
 export const MAX_CUSTOM = 10;
@@ -29,7 +28,7 @@ export interface CustomSection {
   veil: number;
   /** Color de fondo cuando no hay foto. */
   background: "paper" | "surface";
-  texts: Record<Lang, CustomTexts>;
+  texts: CustomTexts;
 }
 
 export interface LayoutItem {
@@ -70,27 +69,35 @@ export function safeHref(value: string): string {
   return /^(#[\w-]+|\/[^\s]*|https?:\/\/[^\s]+|mailto:[^\s]+|tel:[+\d\s-]+)$/i.test(value) ? value : "";
 }
 
+/**
+ * Acepta los textos de una sección o el formato antiguo bilingüe
+ * { es: {...}, en: {...} }: de ese se queda cada texto en español, o en
+ * inglés si el español estaba vacío.
+ */
 function normalizeTexts(raw: unknown): CustomTexts {
   const t = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const legacy = t.es && typeof t.es === "object";
+  const es = (legacy ? t.es : t) as Record<string, unknown>;
+  const en = (legacy && t.en && typeof t.en === "object" ? t.en : {}) as Record<string, unknown>;
+  const pick = (key: keyof CustomTexts, max: number) => str(es[key], max) || str(en[key], max);
   return {
-    navLabel: str(t.navLabel, 40),
-    eyebrow: str(t.eyebrow, 80),
-    heading: str(t.heading, 120),
-    body: str(t.body, 4000),
-    buttonText: str(t.buttonText, 60),
-    buttonHref: safeHref(str(t.buttonHref, 500)),
+    navLabel: pick("navLabel", 40),
+    eyebrow: pick("eyebrow", 80),
+    heading: pick("heading", 120),
+    body: pick("body", 4000),
+    buttonText: pick("buttonText", 60),
+    buttonHref: safeHref(pick("buttonHref", 500)),
   };
 }
 
 function normalizeCustom(raw: unknown): CustomSection {
   const c = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
-  const texts = (c.texts && typeof c.texts === "object" ? c.texts : {}) as Record<string, unknown>;
   return {
     image: isImageRef(c.image) ? c.image : null,
     opacity: pct(c.opacity, 100),
     veil: pct(c.veil, 50),
     background: c.background === "surface" ? "surface" : "paper",
-    texts: { es: normalizeTexts(texts.es), en: normalizeTexts(texts.en) },
+    texts: normalizeTexts(c.texts),
   };
 }
 
@@ -135,9 +142,4 @@ export async function getLayout(locals: App.Locals): Promise<LayoutItem[]> {
   } catch {
     return defaultLayout();
   }
-}
-
-/** Texto de una sección nueva en el idioma pedido, o en el otro si está vacío. */
-export function customText(section: CustomSection, lang: Lang, key: keyof CustomTexts): string {
-  return section.texts[lang][key] || section.texts[lang === "es" ? "en" : "es"][key];
 }

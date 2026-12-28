@@ -1,17 +1,11 @@
 ---
 import FondoSeccion from "../FondoSeccion.astro";
-import type { Lang } from "../../data/content";
 import { getTexts } from "../../lib/texts";
 import { getSlot } from "../../lib/sectionMedia";
 import { getLayout } from "../../lib/pageLayout";
 
-interface Props {
-  lang: Lang;
-}
 
-const { lang } = Astro.props;
-const t = await getTexts(Astro.locals, lang);
-const prefix = lang === "en" ? "/en" : "";
+const t = await getTexts(Astro.locals);
 const { settings, image } = await getSlot(Astro.locals, "inicio");
 // Los enlaces de Inicio siguen la estructura: «Confirmar» solo si esa sección
 // se ve, y «Descubrir» baja a la primera sección visible después de Inicio.
@@ -40,11 +34,11 @@ const nextId = visibleIds.find((id) => id !== "inicio");
         <time datetime={t.hero.weddingDate}>{t.hero.dateText}</time>
       </p>
     </div>
-    {showCta && <a href={`${prefix}#confirmar`} class="hero-cta">{t.hero.cta}</a>}
+    {showCta && <a href={`#confirmar`} class="hero-cta">{t.hero.cta}</a>}
   </div>
 
   {nextId && (
-  <a href={`${prefix}#${nextId}`} class="hero-cue" aria-label={t.hero.discoverLabel}>
+  <a href={`#${nextId}`} class="hero-cue" aria-label={t.hero.discoverLabel}>
     <span>{t.hero.discover}</span>
     <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
       <path d="M8 3.5V12.5M8 12.5L4.5 9M8 12.5L11.5 9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path>

@@ -25,7 +25,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const sql = getDb();
   if (!sql) return json({ error: "storage_not_configured" }, 503);
 
-  const lang = body.lang === "en" ? "en" : "es";
+  // La columna lang es obligatoria; desde que la web es solo en español, siempre «es».
+  const lang = "es";
   const f = (slot: number) => answers[slot] ?? null;
 
   try {

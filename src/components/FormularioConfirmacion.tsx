@@ -1,9 +1,7 @@
 import { useState, type FormEvent } from "react";
-import type { Lang } from "../data/content";
-import type { FormField, Localized } from "../lib/rsvpForm";
+import type { FormField } from "../lib/rsvpForm";
 
 interface Props {
-  lang: Lang;
   /** Preguntas en orden, tal como se configuran en /admin/formulario. */
   fields: FormField[];
   guestLabel: string;
@@ -14,9 +12,8 @@ interface Props {
 
 type Status = "idle" | "submitting" | "success" | "error";
 
-export default function FormularioConfirmacion({ lang, fields, guestLabel, submitLabel, successText, errorText }: Props) {
+export default function FormularioConfirmacion({ fields, guestLabel, submitLabel, successText, errorText }: Props) {
   const [status, setStatus] = useState<Status>("idle");
-  const text = (value: Localized) => value[lang] || value[lang === "es" ? "en" : "es"];
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -38,7 +35,7 @@ export default function FormularioConfirmacion({ lang, fields, guestLabel, submi
       const response = await fetch("/api/rsvp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lang, answers }),
+        body: JSON.stringify({ answers }),
       });
       if (!response.ok) throw new Error("request_failed");
       setStatus("success");
@@ -70,8 +67,8 @@ export default function FormularioConfirmacion({ lang, fields, guestLabel, submi
 
       {fields.map((field) => {
         const name = `slot-${field.slot}`;
-        const label = text(field.label);
-        const placeholder = text(field.placeholder) || undefined;
+        const label = field.label;
+        const placeholder = field.placeholder || undefined;
 
         // Opciones con aspecto de botón-pastilla. Por debajo son radios de verdad
         // (ocultos a la vista, no al lector de pantalla): funcionan con teclado y
@@ -84,7 +81,7 @@ export default function FormularioConfirmacion({ lang, fields, guestLabel, submi
                 {field.options.map((option, i) => (
                   <label key={option.value} className="rsvp-pill">
                     <input type="radio" name={name} value={option.value} required={field.required && i === 0} className="sr-only" />
-                    <span>{text(option)}</span>
+                    <span>{option.label}</span>
                   </label>
                 ))}
               </div>

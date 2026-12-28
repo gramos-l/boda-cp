@@ -49,8 +49,8 @@ export default function EditorFormulario({ initial, answers, slotCount }: Props)
         slot: nextSlot,
         type: "text",
         required: false,
-        label: { es: "Nueva pregunta", en: "New question" },
-        placeholder: { es: "", en: "" },
+        label: "Nueva pregunta",
+        placeholder: "",
         options: [],
         excelTitle: `Pregunta ${nextSlot}`,
       },
@@ -61,8 +61,8 @@ export default function EditorFormulario({ initial, answers, slotCount }: Props)
     const options: ChoiceOption[] =
       type === "choice" && field.options.length < 2
         ? [
-            { value: "opcion-1", es: "Sí", en: "Yes" },
-            { value: "opcion-2", es: "No", en: "No" },
+            { value: "opcion-1", label: "Sí" },
+            { value: "opcion-2", label: "No" },
           ]
         : field.options;
     update(field.slot, { type, options });
@@ -74,7 +74,7 @@ export default function EditorFormulario({ initial, answers, slotCount }: Props)
   const addOption = (field: FormField) => {
     let n = field.options.length + 1;
     while (field.options.some((o) => o.value === `opcion-${n}`)) n++;
-    update(field.slot, { options: [...field.options, { value: `opcion-${n}`, es: "", en: "" }] });
+    update(field.slot, { options: [...field.options, { value: `opcion-${n}`, label: "" }] });
   };
 
   return (
@@ -134,21 +134,9 @@ export default function EditorFormulario({ initial, answers, slotCount }: Props)
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <TextInput label="Pregunta (ES)" value={field.label.es} onChange={(es) => update(field.slot, { label: { ...field.label, es } })} />
-              <TextInput label="Pregunta (EN)" value={field.label.en} onChange={(en) => update(field.slot, { label: { ...field.label, en } })} />
+              <TextInput label="Pregunta" value={field.label} onChange={(label) => update(field.slot, { label })} />
               {field.type !== "choice" && (
-                <>
-                  <TextInput
-                    label="Texto de ayuda (ES)"
-                    value={field.placeholder.es}
-                    onChange={(es) => update(field.slot, { placeholder: { ...field.placeholder, es } })}
-                  />
-                  <TextInput
-                    label="Texto de ayuda (EN)"
-                    value={field.placeholder.en}
-                    onChange={(en) => update(field.slot, { placeholder: { ...field.placeholder, en } })}
-                  />
-                </>
+                <TextInput label="Texto de ayuda (dentro del campo)" value={field.placeholder} onChange={(placeholder) => update(field.slot, { placeholder })} />
               )}
               <div className="flex flex-col gap-1">
                 <TextInput label="Título de la columna en el Excel" value={field.excelTitle} onChange={(excelTitle) => update(field.slot, { excelTitle })} />
@@ -162,19 +150,11 @@ export default function EditorFormulario({ initial, answers, slotCount }: Props)
               <div className="flex flex-col gap-2">
                 <p className="text-xs tracking-wider uppercase text-ink-soft">Opciones</p>
                 {field.options.map((option, i) => (
-                  <div key={option.value} className="grid grid-cols-[1fr_1fr_auto] gap-2">
+                  <div key={option.value} className="grid grid-cols-[1fr_auto] gap-2">
                     <input
-                      value={option.es}
-                      onChange={(e) => setOption(field, i, { es: e.target.value })}
-                      placeholder="Español"
-                      aria-label={`Opción ${i + 1} en español`}
-                      className="border border-line bg-paper px-3 py-2 text-sm"
-                    />
-                    <input
-                      value={option.en}
-                      onChange={(e) => setOption(field, i, { en: e.target.value })}
-                      placeholder="English"
-                      aria-label={`Opción ${i + 1} en inglés`}
+                      value={option.label}
+                      onChange={(e) => setOption(field, i, { label: e.target.value })}
+                      aria-label={`Opción ${i + 1}`}
                       className="border border-line bg-paper px-3 py-2 text-sm"
                     />
                     {field.slot !== 2 && field.options.length > 2 ? (

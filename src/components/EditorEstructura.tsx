@@ -13,8 +13,6 @@ interface Props {
   maxCustom: number;
 }
 
-type Lang = "es" | "en";
-
 const emptyTexts = (): CustomTexts => ({ navLabel: "", eyebrow: "", heading: "", body: "", buttonText: "", buttonHref: "" });
 
 export default function EditorEstructura({ initial, labels, library, maxCustom }: Props) {
@@ -24,8 +22,8 @@ export default function EditorEstructura({ initial, labels, library, maxCustom }
 
   const update = (id: string, change: Partial<LayoutItem>) => setItems((all) => all.map((i) => (i.id === id ? { ...i, ...change } : i)));
   const updateCustom = (item: LayoutItem, change: Partial<CustomSection>) => update(item.id, { custom: { ...item.custom!, ...change } });
-  const updateText = (item: LayoutItem, lang: Lang, key: keyof CustomTexts, value: string) =>
-    updateCustom(item, { texts: { ...item.custom!.texts, [lang]: { ...item.custom!.texts[lang], [key]: value } } });
+  const updateText = (item: LayoutItem, key: keyof CustomTexts, value: string) =>
+    updateCustom(item, { texts: { ...item.custom!.texts, [key]: value } });
 
   // Inicio (posición 0) no se mueve.
   const move = (index: number, delta: number) =>
@@ -44,14 +42,14 @@ export default function EditorEstructura({ initial, labels, library, maxCustom }
       opacity: 100,
       veil: 50,
       background: "paper",
-      texts: { es: { ...emptyTexts(), heading: "Nueva sección" }, en: { ...emptyTexts(), heading: "New section" } },
+      texts: { ...emptyTexts(), heading: "Nueva sección" },
     };
     setItems((all) => [...all, { id, visible: true, inMenu: false, custom: section }]);
     setOpen(id);
   };
 
   const remove = (item: LayoutItem) => {
-    const name = item.custom?.texts.es.heading || "esta sección";
+    const name = item.custom?.texts.heading || "esta sección";
     if (window.confirm(`¿Borrar «${name}»? Se perderán sus textos al guardar.`)) setItems((all) => all.filter((i) => i.id !== item.id));
   };
 
@@ -61,7 +59,7 @@ export default function EditorEstructura({ initial, labels, library, maxCustom }
 
       {items.map((item, index) => {
         const isInicio = item.id === "inicio";
-        const name = item.custom ? item.custom.texts.es.heading || item.custom.texts.en.heading || "Sección sin título" : labels[item.id] ?? item.id;
+        const name = item.custom ? item.custom.texts.heading || "Sección sin título" : labels[item.id] ?? item.id;
         return (
           <div key={item.id} className={`border border-line bg-surface/50 ${item.visible ? "" : "opacity-60"}`}>
             <div className="flex flex-wrap items-center gap-3 p-4">
@@ -138,7 +136,7 @@ interface CustomEditorProps {
   item: LayoutItem;
   library: LibraryItem[];
   updateCustom: (item: LayoutItem, change: Partial<CustomSection>) => void;
-  updateText: (item: LayoutItem, lang: Lang, key: keyof CustomTexts, value: string) => void;
+  updateText: (item: LayoutItem, key: keyof CustomTexts, value: string) => void;
 }
 
 function CustomEditor({ item, library, updateCustom, updateText }: CustomEditorProps) {
@@ -153,36 +151,32 @@ function CustomEditor({ item, library, updateCustom, updateText }: CustomEditorP
 
   return (
     <div className="border-t border-line p-5 flex flex-col gap-6">
-      {(["es", "en"] as const).map((lang) => (
-        <div key={lang} className="flex flex-col gap-3">
-          <p className="text-xs tracking-wider uppercase text-accent">{lang === "es" ? "Español" : "English"}</p>
-          {fields.map(([key, label, long]) => (
-            <label key={key} className="flex flex-col gap-1">
-              <span className="text-xs tracking-wider uppercase text-ink-soft">{label}</span>
-              {long ? (
-                <textarea
-                  rows={5}
-                  value={section.texts[lang][key]}
-                  onChange={(e) => updateText(item, lang, key, e.target.value)}
-                  className="border border-line bg-paper px-3 py-2 text-sm text-ink"
-                />
-              ) : (
-                <input value={section.texts[lang][key]} onChange={(e) => updateText(item, lang, key, e.target.value)} className="border border-line bg-paper px-3 py-2 text-sm text-ink" />
-              )}
-            </label>
-          ))}
-          <label className="flex flex-col gap-1">
-            <span className="text-xs tracking-wider uppercase text-ink-soft">Enlace del botón</span>
-            <input
-              value={section.texts[lang].buttonHref}
-              onChange={(e) => updateText(item, lang, "buttonHref", e.target.value)}
-              placeholder="https://…  ·  #confirmar  ·  mailto:…"
-              className="border border-line bg-paper px-3 py-2 text-sm text-ink"
-            />
+      <div className="flex flex-col gap-3">
+        {fields.map(([key, label, long]) => (
+          <label key={key} className="flex flex-col gap-1">
+            <span className="text-xs tracking-wider uppercase text-ink-soft">{label}</span>
+            {long ? (
+              <textarea
+                rows={5}
+                value={section.texts[key]}
+                onChange={(e) => updateText(item, key, e.target.value)}
+                className="border border-line bg-paper px-3 py-2 text-sm text-ink"
+              />
+            ) : (
+              <input value={section.texts[key]} onChange={(e) => updateText(item, key, e.target.value)} className="border border-line bg-paper px-3 py-2 text-sm text-ink" />
+            )}
           </label>
-        </div>
-      ))}
-      <p className="text-xs text-ink-soft -mt-3">Si un texto en inglés se deja vacío, se usa el de español.</p>
+        ))}
+        <label className="flex flex-col gap-1">
+          <span className="text-xs tracking-wider uppercase text-ink-soft">Enlace del botón</span>
+          <input
+            value={section.texts.buttonHref}
+            onChange={(e) => updateText(item, "buttonHref", e.target.value)}
+            placeholder="https://…  ·  #confirmar  ·  mailto:…"
+            className="border border-line bg-paper px-3 py-2 text-sm text-ink"
+          />
+        </label>
+      </div>
 
       <div className="flex flex-col gap-3">
         <p className="text-xs tracking-wider uppercase text-ink-soft">Foto de fondo</p>

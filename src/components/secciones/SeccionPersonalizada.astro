@@ -1,19 +1,17 @@
 ---
 import FondoSeccion from "../FondoSeccion.astro";
-import type { Lang } from "../../data/content";
-import { customText, type CustomSection } from "../../lib/pageLayout";
+import type { CustomSection } from "../../lib/pageLayout";
 import { resolveImage } from "../../lib/sectionMedia";
 
 // Sección de texto añadida desde /admin/estructura: antetítulo, título, texto
 // (un párrafo por cada línea en blanco), botón opcional y foto de fondo opcional.
 interface Props {
   id: string;
-  lang: Lang;
   section: CustomSection;
 }
 
-const { id, lang, section } = Astro.props;
-const text = (key: Parameters<typeof customText>[2]) => customText(section, lang, key);
+const { id, section } = Astro.props;
+const text = (key: keyof CustomSection["texts"]) => section.texts[key];
 const image = await resolveImage(section.image);
 const paragraphs = text("body").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 const buttonText = text("buttonText");

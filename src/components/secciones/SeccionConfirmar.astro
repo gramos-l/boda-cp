@@ -1,17 +1,12 @@
 ---
 import FondoSeccion from "../FondoSeccion.astro";
-import type { Lang } from "../../data/content";
 import { getTexts, withDeadline } from "../../lib/texts";
 import { getSlot } from "../../lib/sectionMedia";
 import { getForm } from "../../lib/rsvpForm";
 import FormularioConfirmacion from "../FormularioConfirmacion.tsx";
 
-interface Props {
-  lang: Lang;
-}
 
-const { lang } = Astro.props;
-const t = await getTexts(Astro.locals, lang);
+const t = await getTexts(Astro.locals);
 const { settings, image } = await getSlot(Astro.locals, "confirmar");
 const formFields = await getForm(Astro.locals);
 const intro = withDeadline(t.confirmar.body, t.confirmar.bodyNoDeadline, t.confirmar.deadline);
@@ -34,7 +29,6 @@ const intro = withDeadline(t.confirmar.body, t.confirmar.bodyNoDeadline, t.confi
     <div class="rsvp-card" data-reveal="text" style="--reveal-delay: 120ms">
       <FormularioConfirmacion
         client:load
-        lang={lang}
         fields={formFields}
         guestLabel={t.confirmar.guest}
         submitLabel={t.confirmar.submit}

@@ -1,13 +1,14 @@
 import type { APIRoute } from "astro";
 import { getDb } from "../../../lib/db";
-import { listTextFields, SHARED_PATHS, textKey } from "../../../lib/texts";
+import { getSiteContent } from "../../../lib/content";
+import { listTextFields, textKey } from "../../../lib/texts";
 
 export const prerender = false;
 
 // Guarda los textos de /admin/textos. Solo se aceptan rutas que existen en
 // content.ts, así un formulario manipulado no puede meter claves arbitrarias.
 // Un campo vacío o igual al texto por defecto borra el cambio guardado.
-export const POST: APIRoute = async ({ request, redirect }) => {
+export const POST: APIRoute = async ({ request, redirect, locals }) => {
   const sql = getDb();
   if (!sql) return redirect("/admin/textos");
 
@@ -16,14 +17,13 @@ export const POST: APIRoute = async ({ request, redirect }) => {
   const deletes: string[] = [];
 
   for (const field of listTextFields()) {
-    for (const lang of ["es", "en"] as const) {
-      const name = SHARED_PATHS.has(field.path) ? `shared:${field.path}` : `${lang}:${field.path}`;
-      const value = String(form.get(name) ?? "").trim();
-      const key = textKey(lang, field.path);
-      if (value === "" || value === field[lang].trim()) deletes.push(key);
-      else upserts.push([key, value]);
-    }
+    const value = String(form.get(field.path) ?? "").trim();
+    const key = textKey(field.path);
+    if (value === "" || value === field.value.trim()) deletes.push(key);
+    else upserts.push([key, value]);
   }
+  // Los textos en inglés de cuando la web tenía dos idiomas ya no se usan.
+  deletes.push(...Object.keys(await getSiteContent(locals)).filter((key) => key.startsWith("text:en:")));
 
   await sql.transaction((tx) => [
     tx`delete from site_content where key = any(${deletes})`,

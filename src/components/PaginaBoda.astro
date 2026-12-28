@@ -7,15 +7,9 @@ import SeccionListaBodas from "./secciones/SeccionListaBodas.astro";
 import SeccionInformacion from "./secciones/SeccionInformacion.astro";
 import SeccionContacto from "./secciones/SeccionContacto.astro";
 import SeccionPersonalizada from "./secciones/SeccionPersonalizada.astro";
-import type { Lang } from "../data/content";
 import { getLayout } from "../lib/pageLayout";
 
 // Monta la página con las secciones visibles, en el orden de /admin/estructura.
-interface Props {
-  lang: Lang;
-}
-
-const { lang } = Astro.props;
 const BUILTIN = {
   inicio: SeccionHero,
   ceremonia: SeccionCeremonia,
@@ -31,8 +25,8 @@ const visible = (await getLayout(Astro.locals)).filter((item) => item.visible);
 
 {
   visible.map((item) => {
-    if (item.custom) return <SeccionPersonalizada id={item.id} lang={lang} section={item.custom} />;
+    if (item.custom) return <SeccionPersonalizada id={item.id} section={item.custom} />;
     const Component = BUILTIN[item.id as keyof typeof BUILTIN];
-    return Component ? <Component lang={lang} /> : null;
+    return Component ? <Component /> : null;
   })
 }

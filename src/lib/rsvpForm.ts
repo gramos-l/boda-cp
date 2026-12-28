@@ -9,7 +9,6 @@
 // pero no quitarlos. Se copian también en las columnas name y attending.
 
 import { getSiteContent } from "./content";
-import type { Lang } from "../data/content";
 
 export const FORM_KEY = "rsvp:form";
 export const SLOT_COUNT = 15;
@@ -19,22 +18,18 @@ const MAX_TEXT = 2000;
 
 export type FieldType = "text" | "textarea" | "choice";
 
-export interface Localized {
-  es: string;
-  en: string;
-}
-
-export interface ChoiceOption extends Localized {
+export interface ChoiceOption {
   /** Lo que se guarda en la base de datos; no cambia aunque se cambie el texto. */
   value: string;
+  label: string;
 }
 
 export interface FormField {
   slot: number;
   type: FieldType;
   required: boolean;
-  label: Localized;
-  placeholder: Localized;
+  label: string;
+  placeholder: string;
   options: ChoiceOption[];
   /** Título de la columna en el Excel exportado. */
   excelTitle: string;
@@ -42,9 +37,9 @@ export interface FormField {
 
 export const slotColumn = (slot: number) => `field_${String(slot).padStart(2, "0")}`;
 
-const yesNo = (yes: Localized, no: Localized): ChoiceOption[] => [
-  { value: "yes", ...yes },
-  { value: "no", ...no },
+const yesNo = (yes: string, no: string): ChoiceOption[] => [
+  { value: "yes", label: yes },
+  { value: "no", label: no },
 ];
 
 export function defaultForm(): FormField[] {
@@ -53,8 +48,8 @@ export function defaultForm(): FormField[] {
       slot: NAME_SLOT,
       type: "text",
       required: true,
-      label: { es: "Nombre y apellidos", en: "Full name" },
-      placeholder: { es: "Nombre y apellidos", en: "Full name" },
+      label: "Nombre y apellidos",
+      placeholder: "Nombre y apellidos",
       options: [],
       excelTitle: "Nombre",
     },
@@ -62,11 +57,8 @@ export function defaultForm(): FormField[] {
       slot: 3,
       type: "textarea",
       required: false,
-      label: { es: "Alergias, intolerancias o menú especial", en: "Allergies, intolerances or special menu" },
-      placeholder: {
-        es: "Indícanos cualquier alergia, intolerancia o menú especial",
-        en: "Let us know about any allergy, intolerance or special menu",
-      },
+      label: "Alergias, intolerancias o menú especial",
+      placeholder: "Indícanos cualquier alergia, intolerancia o menú especial",
       options: [],
       excelTitle: "Alergias",
     },
@@ -74,29 +66,26 @@ export function defaultForm(): FormField[] {
       slot: ATTENDING_SLOT,
       type: "choice",
       required: true,
-      label: { es: "Confirmación de asistencia", en: "Attendance" },
-      placeholder: { es: "", en: "" },
-      options: yesNo({ es: "Sí, asistiré", en: "Yes, I'll be there" }, { es: "No podré asistir", en: "I won't be able to attend" }),
+      label: "Confirmación de asistencia",
+      placeholder: "",
+      options: yesNo("Sí, asistiré", "No podré asistir"),
       excelTitle: "Asistencia",
     },
     {
       slot: 4,
       type: "choice",
       required: false,
-      label: { es: "¿Vendrás acompañado/a?", en: "Will you bring a plus-one?" },
-      placeholder: { es: "", en: "" },
-      options: yesNo({ es: "Sí", en: "Yes" }, { es: "No", en: "No" }),
+      label: "¿Vendrás acompañado/a?",
+      placeholder: "",
+      options: yesNo("Sí", "No"),
       excelTitle: "Acompañante",
     },
     {
       slot: 5,
       type: "textarea",
       required: false,
-      label: { es: "Información adicional", en: "Additional information" },
-      placeholder: {
-        es: "Si hay cualquier otra información que quieras compartir con nosotros, puedes indicarla aquí.",
-        en: "If there's anything else you'd like to share with us, you can add it here.",
-      },
+      label: "Información adicional",
+      placeholder: "Si hay cualquier otra información que quieras compartir con nosotros, puedes indicarla aquí.",
       options: [],
       excelTitle: "Información adicional",
     },
@@ -104,9 +93,11 @@ export function defaultForm(): FormField[] {
 }
 
 const str = (value: unknown, max = 300) => (typeof value === "string" ? value.trim().slice(0, max) : "");
-const localized = (value: unknown, max = 300): Localized => {
+/** Un texto, o el formato antiguo bilingüe { es, en } (se queda el español, o el inglés si no hay). */
+const textOf = (value: unknown, max = 300): string => {
+  if (typeof value === "string") return str(value, max);
   const v = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
-  return { es: str(v.es, max), en: str(v.en, max) };
+  return str(v.es, max) || str(v.en, max);
 };
 
 /**
@@ -138,22 +129,19 @@ export function normalizeForm(raw: unknown): FormField[] {
         .map((o, i) => {
           const opt = (o && typeof o === "object" ? o : {}) as Record<string, unknown>;
           const value = str(opt.value, 40).replace(/[^\w-]/g, "") || `opcion-${i + 1}`;
-          return { value, ...localized(opt) };
+          return { value, label: textOf(opt.label ?? opt) };
         })
-        .filter((o, i, all) => (o.es || o.en) && all.findIndex((x) => x.value === o.value) === i);
+        .filter((o, i, all) => o.label && all.findIndex((x) => x.value === o.value) === i);
       // Asistencia: siempre «yes» y «no» (de eso depende el recuento); solo cambian los textos.
       if (slot === ATTENDING_SLOT) {
         const base = fallback!.options;
-        options = base.map((b) => ({ ...b, ...pickText(options.find((o) => o.value === b.value)) }));
+        options = base.map((b) => ({ ...b, label: options.find((o) => o.value === b.value)?.label || b.label }));
       }
       if (options.length < 2) continue;
     }
 
-    const label = localized(f.label);
-    if (!label.es && !label.en) {
-      if (!fallback) continue;
-      Object.assign(label, fallback.label);
-    }
+    const label = textOf(f.label) || fallback?.label;
+    if (!label) continue;
 
     seen.add(slot);
     fields.push({
@@ -161,7 +149,7 @@ export function normalizeForm(raw: unknown): FormField[] {
       type,
       required: fixed ? true : Boolean(f.required),
       label,
-      placeholder: localized(f.placeholder),
+      placeholder: textOf(f.placeholder),
       options,
       excelTitle: str(f.excelTitle, 80) || fallback?.excelTitle || `Campo ${slot}`,
     });
@@ -174,11 +162,6 @@ export function normalizeForm(raw: unknown): FormField[] {
   return fields;
 }
 
-function pickText(option: ChoiceOption | undefined): Partial<Localized> {
-  if (!option) return {};
-  return { ...(option.es ? { es: option.es } : {}), ...(option.en ? { en: option.en } : {}) };
-}
-
 export async function getForm(locals: App.Locals): Promise<FormField[]> {
   const stored = (await getSiteContent(locals))[FORM_KEY];
   if (!stored) return defaultForm();
@@ -188,9 +171,6 @@ export async function getForm(locals: App.Locals): Promise<FormField[]> {
     return defaultForm();
   }
 }
-
-/** Texto en el idioma pedido, o en el otro si está vacío. */
-export const inLang = (text: Localized, lang: Lang) => text[lang] || text[lang === "es" ? "en" : "es"];
 
 export type Answers = Record<number, string | null>;
 
@@ -210,11 +190,11 @@ export function validateAnswers(form: FormField[], raw: unknown): { ok: true; an
   return { ok: true, answers };
 }
 
-/** Lo que se ve de una respuesta: el texto en español de la opción, o el texto tal cual. */
+/** Lo que se ve de una respuesta: el texto de la opción, o el texto tal cual. */
 export function displayAnswer(field: FormField | undefined, value: string | null): string {
   if (!value) return "";
   const option = field?.options.find((o) => o.value === value);
-  return option ? option.es || option.en : value;
+  return option ? option.label : value;
 }
 
 // ---------- Respuestas guardadas en «message» ----------

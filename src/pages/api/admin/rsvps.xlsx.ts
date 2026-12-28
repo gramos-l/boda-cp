@@ -17,8 +17,8 @@ export const GET: APIRoute = async ({ locals }) => {
 
   const file = buildXlsx(
     "Confirmaciones",
-    ["Fecha", "Idioma", ...columns.map((c) => c.title)],
-    rows.map((row) => [date(row.created_at), row.lang.toUpperCase(), ...columns.map((c) => cellValue(c, row))]),
+    ["Fecha", ...columns.map((c) => c.title)],
+    rows.map((row) => [date(row.created_at), ...columns.map((c) => cellValue(c, row))]),
   );
 
   const today = new Date().toISOString().slice(0, 10);

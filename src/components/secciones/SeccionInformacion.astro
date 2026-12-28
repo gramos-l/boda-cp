@@ -1,15 +1,10 @@
 ---
 import FondoSeccion from "../FondoSeccion.astro";
-import type { Lang } from "../../data/content";
 import { getSlot } from "../../lib/sectionMedia";
 import { getTexts, withDeadline } from "../../lib/texts";
 
-interface Props {
-  lang: Lang;
-}
 
-const { lang } = Astro.props;
-const t = await getTexts(Astro.locals, lang);
+const t = await getTexts(Astro.locals);
 const { settings, image } = await getSlot(Astro.locals, "informacion");
 
 // Las respuestas con {fecha} usan la fecha límite; una pregunta cuya respuesta

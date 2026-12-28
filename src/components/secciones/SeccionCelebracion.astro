@@ -1,15 +1,10 @@
 ---
 import BloqueLugar from "../BloqueLugar.astro";
-import type { Lang } from "../../data/content";
 import { getTexts } from "../../lib/texts";
 import { getSlot } from "../../lib/sectionMedia";
 
-interface Props {
-  lang: Lang;
-}
 
-const { lang } = Astro.props;
-const t = await getTexts(Astro.locals, lang);
+const t = await getTexts(Astro.locals);
 const { settings, image } = await getSlot(Astro.locals, "celebracion");
 ---
 
