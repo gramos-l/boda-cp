@@ -31,7 +31,7 @@ test("colores por sección y ocultar título/subtítulo", () => {
     }),
     ["ceremonia", "contacto", "confirmar"],
   );
-  assert.deepEqual(styles.sections.ceremonia, { title: "#aa0000", subtitle: null, text: "#112233", hideTitle: false, hideSubtitle: true });
+  assert.deepEqual(styles.sections.ceremonia, { title: "#aa0000", subtitle: null, text: "#112233", hideTitle: false, hideSubtitle: true, noHalo: false });
   assert.deepEqual(Object.keys(styles.sections).sort(), ["ceremonia", "contacto"], "confirmar sin cambios no se guarda");
   const css = T.textStyleCss(styles);
   assert.match(css, /#ceremonia \.section-title \{ color: #aa0000; \}/);
@@ -80,4 +80,17 @@ test("JSON guardado basura no rompe", () => {
   for (const raw of [null, 42, "x", [], { sections: [] }, { all: 3, sections: { inicio: null } }]) {
     assert.deepEqual(T.normalizeTextStyles(raw), T.defaultTextStyles());
   }
+});
+
+test("quitar el halo: solo en secciones que lo llevan", () => {
+  const styles = T.textStylesFromForm(
+    formOf({ "no-halo:confirmar": "1", "no-halo:extra-ab12": "1", "no-halo:inicio": "1", "no-halo:contacto": "1" }),
+    ["confirmar", "extra-ab12", "inicio", "contacto", "lista-bodas"],
+  );
+  assert.deepEqual(Object.keys(styles.sections).sort(), ["confirmar", "extra-ab12"], "Inicio y Contacto no tienen halo que quitar");
+  const css = T.textStyleCss(styles);
+  assert.match(css, /#confirmar \.parallax-content \{ text-shadow: none; \}/);
+  assert.match(css, /#extra-ab12 \.parallax-content \{ text-shadow: none; \}/);
+  assert.doesNotMatch(css, /lista-bodas/, "sin marcar, el halo se queda");
+  assert.equal(T.normalizeTextStyles({ sections: { confirmar: { noHalo: "true" } } }).sections.confirmar, undefined);
 });

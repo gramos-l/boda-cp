@@ -7,6 +7,7 @@ import {
   HERO_DEFAULT_COLORS,
   HERO_ID,
   emptyStyle,
+  hasHalo,
   getTextStyles,
   type TextColors,
 } from "../../lib/textStyle";
@@ -25,6 +26,7 @@ const sectionRows = layout.map((item) => ({
   hidden: !item.visible,
   style: styles.sections[item.id] ?? emptyStyle(),
   defaults: item.id === HERO_ID ? HERO_DEFAULT_COLORS : DEFAULT_COLORS,
+  halo: hasHalo(item.id),
 }));
 
 const parts: Array<{ key: keyof TextColors; label: string }> = [
@@ -41,7 +43,7 @@ const parts: Array<{ key: keyof TextColors; label: string }> = [
   <p class="text-ink-soft mb-4">
     Color del título, del subtítulo (la línea pequeña en mayúsculas encima del título) y del texto, para todas las
     secciones o para cada una. Marcad «Cambiar» en el color que queráis tocar; sin marcar se queda como siempre.
-    También podéis ocultar el título o el subtítulo de una sección. Los cambios se ven al recargar la web.
+    También podéis ocultar el título o el subtítulo de una sección y, en las que van sobre foto, quitar el halo claro que llevan las letras. Los cambios se ven al recargar la web.
   </p>
   <p class="text-xs text-ink-soft mb-10">
     Ojo con el contraste: sobre una foto, un color claro puede no leerse. Los textos se editan en
@@ -92,6 +94,12 @@ const parts: Array<{ key: keyof TextColors; label: string }> = [
               <input type="checkbox" name={`hide-subtitle:${row.id}`} value="1" checked={row.style.hideSubtitle} />
               Ocultar el subtítulo
             </label>
+            {row.halo && (
+              <label class="flex items-center gap-2" title="Brillo claro alrededor de las letras para que se lean sobre la foto. Solo se nota si la sección tiene foto.">
+                <input type="checkbox" name={`no-halo:${row.id}`} value="1" checked={row.style.noHalo} />
+                Quitar el halo claro de las letras
+              </label>
+            )}
           </div>
         </fieldset>
       ))

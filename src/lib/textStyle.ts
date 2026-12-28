@@ -23,6 +23,8 @@ export interface TextColors {
 export interface SectionTextStyle extends TextColors {
   hideTitle: boolean;
   hideSubtitle: boolean;
+  /** Quita el halo claro que llevan las letras sobre una foto. */
+  noHalo: boolean;
 }
 
 export interface TextStyles {
@@ -34,6 +36,14 @@ export interface TextStyles {
 
 export const HERO_ID = "inicio";
 
+/**
+ * Secciones sin halo que quitar: Inicio lleva su propia sombra oscura, las
+ * de lugar no van sobre foto y Contacto pone el texto en una caja con fondo.
+ * El resto (y las añadidas) lo llevan cuando tienen foto (.parallax-content).
+ */
+const NO_HALO_SECTIONS = new Set([HERO_ID, "ceremonia", "celebracion", "contacto"]);
+export const hasHalo = (id: string) => !NO_HALO_SECTIONS.has(id);
+
 /** Colores que se ven si no se cambia nada (para rellenar el selector). */
 export const DEFAULT_COLORS: TextColors = { title: "#2b2420", subtitle: "#b5563c", text: "#5c5048" };
 export const HERO_DEFAULT_COLORS: TextColors = { title: "#f8f4ed", subtitle: "#f8f4ed", text: "#f8f4ed" };
@@ -43,14 +53,15 @@ const colorOf = (value: unknown) => (isHex(value) ? value.toLowerCase() : null);
 export const isSectionId = (id: string) => id in BUILTIN_LABELS || /^extra-[a-z0-9]{1,12}$/.test(id);
 
 export function emptyStyle(): SectionTextStyle {
-  return { title: null, subtitle: null, text: null, hideTitle: false, hideSubtitle: false };
+  return { title: null, subtitle: null, text: null, hideTitle: false, hideSubtitle: false, noHalo: false };
 }
 
 export function defaultTextStyles(): TextStyles {
   return { all: { title: null, subtitle: null, text: null }, sections: {} };
 }
 
-const isDefault = (s: SectionTextStyle) => !s.title && !s.subtitle && !s.text && !s.hideTitle && !s.hideSubtitle;
+const isDefault = (s: SectionTextStyle) =>
+  !s.title && !s.subtitle && !s.text && !s.hideTitle && !s.hideSubtitle && !s.noHalo;
 
 export function normalizeTextStyles(raw: unknown): TextStyles {
   const result = defaultTextStyles();
@@ -68,6 +79,7 @@ export function normalizeTextStyles(raw: unknown): TextStyles {
       text: colorOf(s.text),
       hideTitle: s.hideTitle === true,
       hideSubtitle: s.hideSubtitle === true,
+      noHalo: s.noHalo === true && hasHalo(id),
     };
     if (!isDefault(style)) result.sections[id] = style;
   }
@@ -93,6 +105,7 @@ export function textStylesFromForm(form: { get(name: string): unknown }, section
       ...colors(id),
       hideTitle: form.get(`hide-title:${id}`) === "1",
       hideSubtitle: form.get(`hide-subtitle:${id}`) === "1",
+      noHalo: form.get(`no-halo:${id}`) === "1",
     };
   }
   return normalizeTextStyles({ all: colors("all"), sections });
@@ -144,6 +157,7 @@ export function textStyleCss(styles: TextStyles): string {
     if (s.subtitle) rules.push(`${subtitle} { color: ${s.subtitle}; }`);
     if (s.hideTitle) rules.push(`${title} { display: none; }`);
     if (s.hideSubtitle) rules.push(`${subtitle} { display: none; }`);
+    if (s.noHalo && hasHalo(id)) rules.push(`#${id} .parallax-content { text-shadow: none; }`);
   }
   return rules.join("\n");
 }
