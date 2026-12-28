@@ -5,6 +5,7 @@ import Navegacion from "../components/Navegacion.astro";
 import PiePagina from "../components/PiePagina.astro";
 import { getTexts } from "../lib/texts";
 import { getMedia, mediaCss } from "../lib/sectionMedia";
+import { getTextStyles, textStyleCss } from "../lib/textStyle";
 
 interface Props {
   title?: string;
@@ -12,8 +13,9 @@ interface Props {
 
 const { title } = Astro.props;
 const t = await getTexts(Astro.locals);
-// Colores, filtros y velos elegidos en /admin/secciones.
-const customCss = mediaCss(await getMedia(Astro.locals));
+// Colores, filtros y velos de /admin/secciones, y después los colores y
+// títulos ocultos de /admin/titulos (van detrás para que manden).
+const customCss = [mediaCss(await getMedia(Astro.locals)), textStyleCss(await getTextStyles(Astro.locals))].filter(Boolean).join("\n");
 const pageTitle = title ? `${title} · ${t.hero.couple}` : t.meta.title;
 ---
 

@@ -168,12 +168,20 @@ body {
    con fondo se oscurecen (redefiniendo las variables del tema solo aquí,
    para que text-ink, text-ink-soft y text-accent las recojan) y se añade un
    halo fino color papel que aclara el fondo justo detrás de cada letra. */
+/* Color de los títulos. Va en su propia variable, calculada aquí con el tono
+   del tema, para que cambiar el color del texto de una sección desde
+   /admin/titulos (que redefine --color-ink) no cambie también el título. */
+:root {
+  --color-heading: var(--color-ink);
+}
+
 .parallax-content {
   position: relative;
   z-index: 2;
   --color-ink: #1c1714;
   --color-ink-soft: #2b2420;
   --color-accent: #6e2c1b;
+  --color-heading: #1c1714;
   text-shadow:
     0 0 1px var(--color-paper),
     0 0 4px var(--color-paper),
@@ -433,7 +441,7 @@ body {
     font-weight: 400;
     font-size: clamp(2.3rem, 1.6rem + 2.6vw, 3.4rem);
     line-height: 1.05;
-    color: var(--color-ink);
+    color: var(--color-heading);
   }
 
   .button-outline {
