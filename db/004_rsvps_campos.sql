@@ -19,10 +19,5 @@ alter table rsvps
   add column if not exists field_14 text,
   add column if not exists field_15 text;
 
--- Las respuestas que ya hubiera pasan a sus huecos (1 nombre, 2 asistencia,
--- 3 alergias, 5 información adicional), para verlas en el panel y en el Excel.
-update rsvps
-set field_01 = coalesce(field_01, name),
-    field_02 = coalesce(field_02, attending),
-    field_03 = coalesce(field_03, allergies),
-    field_05 = coalesce(field_05, message);
+-- No copia datos: las respuestas anteriores (name, attending, allergies,
+-- message) las lee el código directamente, ver rowFromDb en src/lib/rsvpData.ts.

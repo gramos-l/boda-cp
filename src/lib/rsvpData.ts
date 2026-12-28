@@ -1,7 +1,7 @@
 // Lectura de las confirmaciones para el panel y la exportación a Excel.
 
 import { getDb } from "./db";
-import { SLOT_COUNT, displayAnswer, slotColumn, type FormField } from "./rsvpForm";
+import { SLOT_COUNT, decodeMessage, displayAnswer, slotColumn, type FormField } from "./rsvpForm";
 
 export interface RsvpRow {
   id: string;
@@ -20,34 +20,55 @@ export interface RsvpColumn {
   field?: FormField;
 }
 
-/**
- * Todas las confirmaciones, de la más reciente a la más antigua. Si la tabla
- * aún no tiene las columnas field_XX (migración 004 sin aplicar), se leen
- * name y attending como huecos 1 y 2.
- */
-export async function loadRsvps(): Promise<RsvpRow[]> {
+/** Todas las confirmaciones, de la más reciente a la más antigua. */
+export async function loadRsvps(form: FormField[]): Promise<RsvpRow[]> {
   const sql = getDb();
   if (!sql) return [];
   const rows = (await sql`select * from rsvps order by created_at desc`) as Array<Record<string, unknown>>;
+  return rows.map((row) => rowFromDb(row, form));
+}
 
-  return rows.map((row) => {
-    const slots: Record<number, string | null> = {};
-    for (let slot = 1; slot <= SLOT_COUNT; slot++) {
-      const value = row[slotColumn(slot)];
-      slots[slot] = typeof value === "string" && value !== "" ? value : null;
-    }
-    slots[1] ??= String(row.name ?? "") || null;
-    slots[2] ??= String(row.attending ?? "") || null;
-    return {
-      id: String(row.id),
-      created_at: String(row.created_at),
-      lang: String(row.lang),
-      name: String(row.name ?? ""),
-      attending: String(row.attending ?? ""),
-      message: typeof row.message === "string" ? row.message : null,
-      slots,
-    };
-  });
+const text = (value: unknown) => (typeof value === "string" && value !== "" ? value : null);
+
+/**
+ * Convierte una fila de la tabla en respuestas por hueco, sirva o no la
+ * migración 004. Por orden de preferencia:
+ *   1. columnas field_01…field_15;
+ *   2. name y attending para los huecos 1 y 2;
+ *   3. respuestas guardadas en message por el plan B (ver decodeMessage);
+ *   4. filas antiguas: allergies → hueco 3 y message libre → hueco 5.
+ * Un hueco ya relleno nunca se sobrescribe con una fuente posterior.
+ */
+export function rowFromDb(row: Record<string, unknown>, form: FormField[]): RsvpRow {
+  const slots: Record<number, string | null> = {};
+  for (let slot = 1; slot <= SLOT_COUNT; slot++) slots[slot] = text(row[slotColumn(slot)]);
+  const fill = (slot: number, value: string | null | undefined) => {
+    if (!slots[slot] && value) slots[slot] = value;
+  };
+
+  fill(1, text(row.name));
+  fill(2, text(row.attending));
+
+  const message = text(row.message);
+  const decoded = decodeMessage(message, form);
+  if (decoded) {
+    for (const [slot, value] of Object.entries(decoded)) fill(Number(slot), value);
+  } else {
+    fill(5, message);
+  }
+  fill(3, text(row.allergies));
+
+  const created = row.created_at;
+  return {
+    id: String(row.id),
+    // El driver de Neon devuelve Date; se guarda como ISO para que sea estable.
+    created_at: created instanceof Date ? created.toISOString() : String(created),
+    lang: String(row.lang),
+    name: String(row.name ?? ""),
+    attending: String(row.attending ?? ""),
+    message,
+    slots,
+  };
 }
 
 /**

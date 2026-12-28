@@ -216,3 +216,59 @@ export function displayAnswer(field: FormField | undefined, value: string | null
   const option = field?.options.find((o) => o.value === value);
   return option ? option.es || option.en : value;
 }
+
+// ---------- Respuestas guardadas en «message» ----------
+//
+// Si la tabla aún no tiene las columnas field_XX (migración 004 sin aplicar),
+// la API guarda las respuestas en la columna message con este prefijo + JSON,
+// para poder leerlas de vuelta exactamente.
+const FALLBACK_PREFIX = "rsvp-json:";
+
+export function encodeFallback(answers: Answers): string {
+  return FALLBACK_PREFIX + JSON.stringify({ answers });
+}
+
+/**
+ * Lee las respuestas que pueda haber en message:
+ * - formato con prefijo (el actual);
+ * - formato de texto «Título: valor» por línea (el primer plan B, ya usado
+ *   en producción), reconocido solo si todas las líneas usan títulos del
+ *   formulario;
+ * - cualquier otro texto es un mensaje libre antiguo y no se interpreta aquí.
+ */
+export function decodeMessage(message: string | null, form: FormField[]): Answers | null {
+  if (!message) return null;
+  if (message.startsWith(FALLBACK_PREFIX)) {
+    try {
+      const parsed = JSON.parse(message.slice(FALLBACK_PREFIX.length)) as { answers?: Record<string, unknown> };
+      const answers: Answers = {};
+      for (const [slot, value] of Object.entries(parsed.answers ?? {})) {
+        const n = Number(slot);
+        if (Number.isInteger(n) && n >= 1 && n <= SLOT_COUNT && typeof value === "string" && value) answers[n] = value;
+      }
+      return answers;
+    } catch {
+      return null;
+    }
+  }
+
+  // Las líneas se escribieron en el orden del formulario. Si dos preguntas
+  // comparten título, cada línea va a la primera de ellas que no se ha usado.
+  const pending = form.filter((f) => f.slot > ATTENDING_SLOT);
+  const answers: Answers = {};
+  let current: number | null = null;
+  for (const line of message.split("\n")) {
+    const match = /^([^:]+): (.*)$/.exec(line);
+    const index = match ? pending.findIndex((f) => f.excelTitle === match[1]) : -1;
+    if (match && index !== -1) {
+      current = pending.splice(index, 1)[0].slot;
+      answers[current] = match[2];
+    } else if (current !== null) {
+      // Un texto largo con saltos de línea sigue en las líneas siguientes.
+      answers[current] += "\n" + line;
+    } else {
+      return null;
+    }
+  }
+  return Object.keys(answers).length ? answers : null;
+}

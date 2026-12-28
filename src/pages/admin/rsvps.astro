@@ -8,7 +8,7 @@ export const prerender = false;
 
 const sql = getDb();
 const form = await getForm(Astro.locals);
-const rsvps = await loadRsvps();
+const rsvps = await loadRsvps(form);
 const columns = rsvpColumns(form, rsvps);
 const attendingCount = rsvps.filter((r) => r.attending === "yes").length;
 

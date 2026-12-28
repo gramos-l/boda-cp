@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { getDb } from "../../lib/db";
-import { ATTENDING_SLOT, NAME_SLOT, displayAnswer, getForm, validateAnswers, type Answers, type FormField } from "../../lib/rsvpForm";
+import { ATTENDING_SLOT, NAME_SLOT, encodeFallback, getForm, validateAnswers } from "../../lib/rsvpForm";
 
 export const prerender = false;
 
@@ -44,13 +44,13 @@ export const POST: APIRoute = async ({ request, locals }) => {
     `;
   } catch (error) {
     // 42703 = columna inexistente: la migración db/004_rsvps_campos.sql aún no
-    // está aplicada. Se guarda igual, con el resto de respuestas en «message»,
-    // para no perder ninguna confirmación.
+    // está aplicada. Se guarda igual, con todas las respuestas en «message»
+    // (ver encodeFallback), y el panel y el Excel las leen de ahí.
     if (!isUndefinedColumn(error)) return json({ error: "insert_failed" }, 500);
     try {
       await sql`
         insert into rsvps (lang, name, attending, message)
-        values (${lang}, ${name}, ${attending}, ${otherAnswersAsText(form, answers)})
+        values (${lang}, ${name}, ${attending}, ${encodeFallback(answers)})
       `;
     } catch {
       return json({ error: "insert_failed" }, 500);
@@ -66,12 +66,4 @@ function json(data: unknown, status: number) {
 
 function isUndefinedColumn(error: unknown): boolean {
   return typeof error === "object" && error !== null && "code" in error && error.code === "42703";
-}
-
-/** «Alergias: ninguna\nAcompañante: Sí» con todo lo que no es nombre ni asistencia. */
-function otherAnswersAsText(form: FormField[], answers: Answers): string | null {
-  const lines = form
-    .filter((field) => field.slot !== NAME_SLOT && field.slot !== ATTENDING_SLOT && answers[field.slot])
-    .map((field) => `${field.excelTitle}: ${displayAnswer(field, answers[field.slot])}`);
-  return lines.length ? lines.join("\n") : null;
 }

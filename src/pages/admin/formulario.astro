@@ -10,7 +10,7 @@ export const prerender = false;
 const saved = Astro.url.searchParams.get("saved") === "1";
 const invalid = Astro.url.searchParams.get("error") === "invalid";
 const form = await getForm(Astro.locals);
-const answers = answersPerSlot(await loadRsvps());
+const answers = answersPerSlot(await loadRsvps(form));
 ---
 
 <LayoutAdmin title="Formulario">

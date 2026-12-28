@@ -9,7 +9,7 @@ export const prerender = false;
 // formulario configurado en /admin/formulario (mismo criterio que la tabla).
 export const GET: APIRoute = async ({ locals }) => {
   const form = await getForm(locals);
-  const rows = await loadRsvps();
+  const rows = await loadRsvps(form);
   const columns = rsvpColumns(form, rows);
 
   const date = (iso: string) =>

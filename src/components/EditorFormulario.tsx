@@ -22,6 +22,7 @@ export default function EditorFormulario({ initial, answers, slotCount }: Props)
   const [fields, setFields] = useState<FormField[]>(initial);
 
   const used = new Set(fields.map((f) => f.slot));
+  const titleCount = (title: string) => fields.filter((f) => f.excelTitle.trim() === title.trim()).length;
   const free = Array.from({ length: slotCount }, (_, i) => i + 1).filter((slot) => !used.has(slot));
   // Un hueco nuevo usa primero uno sin respuestas, para no mezclar datos de preguntas distintas.
   const nextSlot = free.find((slot) => !answers[slot]) ?? free[0];
@@ -149,7 +150,12 @@ export default function EditorFormulario({ initial, answers, slotCount }: Props)
                   />
                 </>
               )}
-              <TextInput label="Título de la columna en el Excel" value={field.excelTitle} onChange={(excelTitle) => update(field.slot, { excelTitle })} />
+              <div className="flex flex-col gap-1">
+                <TextInput label="Título de la columna en el Excel" value={field.excelTitle} onChange={(excelTitle) => update(field.slot, { excelTitle })} />
+                {titleCount(field.excelTitle) > 1 && (
+                  <p className="text-xs text-accent">Otra pregunta tiene este mismo título: en el Excel no se distinguirán. Mejor uno distinto.</p>
+                )}
+              </div>
             </div>
 
             {field.type === "choice" && (
