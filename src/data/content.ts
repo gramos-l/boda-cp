@@ -1,7 +1,7 @@
 export const content = {
   meta: {
-    title: "Carmen & José María · Nuestra boda",
-    description: "Toda la información de la boda de Carmen y José María.",
+    title: "Carmen & Pepe · Nuestra boda",
+    description: "Toda la información de la boda de Carmen y Pepe.",
   },
   nav: {
     home: "Inicio",
@@ -15,7 +15,7 @@ export const content = {
     rsvpButton: "Confirmar asistencia",
   },
   hero: {
-    couple: "Carmen & José María",
+    couple: "Carmen & Pepe",
     eyebrow: "Madrid",
     weddingDate: "2027-11-27T18:00:00+01:00",
     dateText: "27 · Noviembre · 2027",
@@ -102,13 +102,13 @@ export const content = {
     // TODO: teléfonos. Mientras estén vacíos se muestra solo el nombre.
     people: [
       { name: "Carmen", phone: "" },
-      { name: "José María", phone: "" },
+      { name: "Pepe", phone: "" },
     ],
   },
   footer: {
-    monogram: "C & JM",
+    monogram: "C & P",
     closing: "Estamos deseando celebrarlo con vosotros.",
-    signature: "Carmen & José María",
+    signature: "Carmen & Pepe",
     place: "Madrid · 27 noviembre 2027",
     backToTop: "Volver al inicio",
   },
