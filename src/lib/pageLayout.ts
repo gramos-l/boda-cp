@@ -143,3 +143,19 @@ export async function getLayout(locals: App.Locals): Promise<LayoutItem[]> {
     return defaultLayout();
   }
 }
+
+/** La sección a la que lleva el botón destacado del menú: el formulario. */
+export const MENU_BUTTON_ID = "confirmar";
+
+/**
+ * Qué muestra el menú: los enlaces normales (secciones visibles marcadas «en
+ * el menú», en su orden) y si se ve el botón destacado, que va al formulario.
+ * Confirmar no sale también como enlace, para no repetirla.
+ */
+export function menuEntries(layout: LayoutItem[]): { links: LayoutItem[]; showButton: boolean } {
+  const shown = layout.filter((item) => item.visible && item.inMenu);
+  return {
+    links: shown.filter((item) => item.id !== MENU_BUTTON_ID),
+    showButton: shown.some((item) => item.id === MENU_BUTTON_ID),
+  };
+}

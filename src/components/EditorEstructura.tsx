@@ -75,7 +75,7 @@ export default function EditorEstructura({ initial, labels, library, maxCustom }
               </label>
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={item.inMenu} disabled={isInicio} onChange={(e) => update(item.id, { inMenu: e.target.checked })} />
-                {item.id === "lista-bodas" ? "Botón en el menú" : "En el menú"}
+                {item.id === "confirmar" ? "Botón en el menú" : "En el menú"}
               </label>
 
               <button type="button" onClick={() => move(index, -1)} disabled={index <= 1} className="admin-small-btn" aria-label={`Subir ${name}`}>

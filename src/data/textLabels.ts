@@ -24,6 +24,7 @@ export const KEY_LABELS: Record<string, string> = {
   confirmar: "Confirmar",
   informacion: "Información",
   contacto: "Contacto",
+  rsvpButton: "Botón destacado (lleva al formulario)",
   couple: "Nombres",
   eyebrow: "Antetítulo",
   heading: "Título",

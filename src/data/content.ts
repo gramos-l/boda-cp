@@ -11,6 +11,8 @@ export const content = {
     confirmar: "Confirmar",
     informacion: "Información",
     contacto: "Contacto",
+    // Botón destacado del menú, que lleva al formulario de confirmación.
+    rsvpButton: "Confirmar asistencia",
   },
   hero: {
     couple: "Carmen & José María",
