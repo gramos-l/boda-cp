@@ -53,7 +53,7 @@ const veilHelp: Record<string, string> = {
               <output class="tabular-nums text-right">{current.opacity} %</output>
             </label>
 
-            {slot.kind !== "illustration" && (
+            {slot.kind !== "illustration" && !slot.noVeil && (
               <div>
                 <label class="grid grid-cols-[10rem_1fr_3.5rem] items-center gap-3 text-sm">
                   <span class="text-xs tracking-wider uppercase text-ink-soft">{slot.kind === "hero" ? "Degradado" : "Velo"}</span>

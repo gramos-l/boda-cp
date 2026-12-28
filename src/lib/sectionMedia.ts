@@ -25,6 +25,8 @@ export interface SlotDef {
   kind: SlotKind;
   /** Imagen por defecto: "asset:<archivo>" o null (sin foto). */
   defaultImage: string | null;
+  /** Sin velo encima de la foto (y sin barra de velo en el panel). */
+  noVeil?: boolean;
 }
 
 // Mismo orden que en la página.
@@ -32,7 +34,7 @@ export const SLOTS: SlotDef[] = [
   { id: "inicio", label: "Inicio", kind: "hero", defaultImage: "asset:img_7601.webp" },
   { id: "ceremonia", label: "Ceremonia · acuarela", kind: "illustration", defaultImage: "asset:iglesia-ceremonia.png" },
   { id: "celebracion", label: "Celebración · acuarela", kind: "illustration", defaultImage: "asset:edificio-acuarela.png" },
-  { id: "confirmar", label: "Confirmar asistencia · fondo", kind: "background", defaultImage: "asset:00446ea3-e2e2-4ba6-9ca6-e9c085ecf883.webp" },
+  { id: "confirmar", label: "Confirmar asistencia · fondo", kind: "background", defaultImage: "asset:00446ea3-e2e2-4ba6-9ca6-e9c085ecf883.webp", noVeil: true },
   { id: "lista-bodas", label: "Lista de bodas · fondo", kind: "background", defaultImage: null },
   { id: "informacion", label: "Información útil · fondo", kind: "background", defaultImage: null },
   { id: "contacto", label: "Contacto · fondo", kind: "background", defaultImage: null },
@@ -157,6 +159,7 @@ export function mediaCss(media: MediaSettings): string {
 
   for (const slot of SLOTS) {
     const { veil } = media.slots[slot.id];
+    if (slot.noVeil) continue;
     if (slot.kind === "hero") rules.push(`#inicio .hero-gradient { opacity: ${veil / 100}; }`);
     else if (slot.kind === "background") rules.push(`#${slot.id} > .parallax-scrim { opacity: ${veil / 100}; }`);
   }

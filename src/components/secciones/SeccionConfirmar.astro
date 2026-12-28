@@ -16,7 +16,8 @@ const intro = withDeadline(t.confirmar.body, t.confirmar.bodyNoDeadline, t.confi
   id="confirmar"
   class:list={["min-h-[100svh] py-24 flex flex-col justify-center", image ? "parallax-section" : "bg-paper"]}
 >
-  <FondoSeccion image={image} opacity={settings.opacity} />
+  <!-- Sin velo: la foto se ve tal cual. -->
+  <FondoSeccion image={image} opacity={settings.opacity} veil={false} />
 
   <div class:list={["mx-auto w-full max-w-[46rem] px-6", { "parallax-content": image }]}>
     <div class="text-center" data-reveal="title">
