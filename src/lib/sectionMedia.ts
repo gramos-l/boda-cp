@@ -6,7 +6,8 @@
 
 import type { ImageMetadata } from "astro";
 import { getDb } from "./db";
-import { getSiteContent } from "./content";
+import { getImage } from "astro:assets";
+import { getPhotos, getSiteContent } from "./content";
 
 export const MEDIA_KEY = "sections:media";
 
@@ -171,4 +172,30 @@ export async function getSlot(locals: App.Locals, id: string) {
   const slot = SLOTS.find((s) => s.id === id);
   if (!image && slot && slot.kind !== "background") image = await resolveImage(slot.defaultImage);
   return { settings, image };
+}
+
+export interface LibraryItem {
+  ref: string;
+  label: string;
+  thumb: string;
+  watercolor: boolean;
+}
+
+/** Miniaturas para elegir foto en el panel: imágenes del repo (reducidas por Astro) y fotos subidas. */
+export async function getLibrary(): Promise<LibraryItem[]> {
+  const assets = await Promise.all(
+    Object.entries(ASSETS).map(async ([file, meta]) => ({
+      ref: `asset:${file}`,
+      label: file.replace(/\.(webp|png|jpe?g)$/, ""),
+      thumb: (await getImage({ src: meta, width: 240 })).src,
+      watercolor: meta.format === "png",
+    })),
+  );
+  const photos = (await getPhotos()).map((photo) => ({
+    ref: `photo:${photo.id}`,
+    label: photo.caption || "Foto subida",
+    thumb: photo.url,
+    watercolor: false,
+  }));
+  return [...assets, ...photos];
 }

@@ -1,28 +1,13 @@
 ---
-import { getImage } from "astro:assets";
 import LayoutAdmin from "../../layouts/LayoutAdmin.astro";
 import { getDb } from "../../lib/db";
-import { getPhotos } from "../../lib/content";
-import { ASSETS, SLOTS, THEME_COLORS, getMedia } from "../../lib/sectionMedia";
+import { SLOTS, THEME_COLORS, getLibrary, getMedia } from "../../lib/sectionMedia";
 
 export const prerender = false;
 
 const saved = Astro.url.searchParams.get("saved") === "1";
 const media = await getMedia(Astro.locals);
-const photos = await getPhotos();
-
-// Miniaturas de la biblioteca: imágenes del repo (reducidas por Astro) y fotos subidas.
-const library = [
-  ...(await Promise.all(
-    Object.entries(ASSETS).map(async ([file, meta]) => ({
-      ref: `asset:${file}`,
-      label: file.replace(/\.(webp|png|jpe?g)$/, ""),
-      thumb: (await getImage({ src: meta, width: 240 })).src,
-      watercolor: meta.format === "png",
-    })),
-  )),
-  ...photos.map((photo) => ({ ref: `photo:${photo.id}`, label: photo.caption || "Foto subida", thumb: photo.url, watercolor: false })),
-];
+const library = await getLibrary();
 
 const veilHelp: Record<string, string> = {
   hero: "Degradado oscuro abajo, para que se lea el texto claro. 0 % = la foto tal cual.",

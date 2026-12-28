@@ -9,10 +9,13 @@ interface Props {
   opacity: number;
   /** En Inicio no hay velo claro: el degradado lo pone la propia sección. */
   veil?: boolean;
+  /** 0–100. Sin valor, la intensidad la pone el CSS de /admin/secciones. */
+  veilOpacity?: number;
   eager?: boolean;
 }
 
-const { image, opacity, veil = true, eager = false } = Astro.props;
+const { image, opacity, veil = true, veilOpacity, eager = false } = Astro.props;
+const veilStyle = veilOpacity === undefined ? undefined : `opacity: ${veilOpacity / 100}`;
 const style = opacity < 100 ? `opacity: ${opacity / 100}` : undefined;
 const loading = eager ? "eager" : "lazy";
 ---
@@ -37,7 +40,7 @@ const loading = eager ? "eager" : "lazy";
           <img src={image.url} alt="" class="parallax-bg-img" data-parallax-speed="bg" loading={loading} decoding="async" style={style} />
         )}
       </div>
-      {veil && <div class="parallax-scrim" aria-hidden="true" />}
+      {veil && <div class="parallax-scrim" aria-hidden="true" style={veilStyle} />}
     </>
   )
 }

@@ -1,7 +1,7 @@
 ---
 import type { Lang } from "../data/content";
 import { getTexts } from "../lib/texts";
-import { sections } from "../data/sections";
+import { customText, getLayout, navKeyOf } from "../lib/pageLayout";
 
 interface Props {
   lang: Lang;
@@ -10,12 +10,24 @@ interface Props {
 const { lang } = Astro.props;
 const t = await getTexts(Astro.locals, lang);
 const prefix = lang === "en" ? "/en" : "";
+const layout = (await getLayout(Astro.locals)).filter((item) => item.visible);
 
-const links = sections
-  .filter((section) => section.inMenu)
-  .map((section) => ({ id: section.id, href: `${prefix}#${section.id}`, label: t.nav[section.navLabelKey] }));
+// Enlaces del menú en el orden de /admin/estructura. La lista de bodas va
+// aparte, destacada como botón.
+const links = layout
+  .filter((item) => item.inMenu && item.id !== "lista-bodas")
+  .map((item) => {
+    const key = navKeyOf(item.id);
+    const label = item.custom
+      ? customText(item.custom, lang, "navLabel") || customText(item.custom, lang, "heading")
+      : key
+        ? t.nav[key]
+        : item.id;
+    return { id: item.id, href: `${prefix}#${item.id}`, label };
+  })
+  .filter((link) => link.label);
 
-// La lista de bodas va destacada como botón, aparte de los enlaces del menú.
+const showListaBodas = layout.some((item) => item.id === "lista-bodas" && item.inMenu);
 const listaBodasHref = `${prefix}#lista-bodas`;
 const listaBodasLabel = t.nav.listaBodas;
 
@@ -44,12 +56,12 @@ const closeLabel = lang === "en" ? "Close menu" : "Cerrar menú";
     </nav>
 
     <div class="flex items-center gap-4">
-      <a
+      {showListaBodas && <a
         href={listaBodasHref}
         class="hidden lg:inline-block border border-accent text-accent uppercase text-xs tracking-wider px-4 py-1.5 whitespace-nowrap hover:bg-accent hover:text-surface transition-colors"
       >
         {listaBodasLabel}
-      </a>
+      </a>}
 
       <div class="hidden lg:flex items-center gap-2 text-xs tracking-wider uppercase">
         <a
@@ -92,12 +104,12 @@ const closeLabel = lang === "en" ? "Close menu" : "Cerrar menú";
         {link.label}
       </a>
     ))}
-    <a
+    {showListaBodas && <a
       href={listaBodasHref}
       class="mt-3 text-center border border-accent text-accent px-4 py-2 hover:bg-accent hover:text-surface transition-colors"
     >
       {listaBodasLabel}
-    </a>
+    </a>}
     <div class="flex items-center gap-2 pt-3 mt-2 border-t border-line text-xs">
       <a
         href={esHref}

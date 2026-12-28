@@ -784,3 +784,22 @@ body {
     background: var(--color-paper);
   }
 }
+
+/* Botones pequeños de los editores del panel (Formulario, Estructura). */
+@layer components {
+  .admin-small-btn {
+    border: 1px solid var(--color-line);
+    padding: 0.4rem 0.75rem;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-soft);
+  }
+  .admin-small-btn:hover:not(:disabled) {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+  .admin-small-btn:disabled {
+    opacity: 0.35;
+  }
+}
