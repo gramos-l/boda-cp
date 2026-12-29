@@ -1,0 +1,113 @@
+---
+import "../styles/global.css";
+import { getTexts } from "../lib/texts";
+
+// Política de privacidad del álbum de fotos. Google la exige para publicar la
+// app que sube las fotos a Drive, y además el álbum guarda nombres y fotos de
+// los invitados, que son datos personales (RGPD).
+//
+// No usa LayoutBoda: el menú enlaza a anclas de la portada (#ceremonia...),
+// que aquí no existen. Lee los nombres de los novios del panel de Textos.
+export const prerender = false;
+
+const t = await getTexts(Astro.locals);
+const couple = t.hero.couple;
+const updated = "29 de diciembre de 2026";
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Privacidad del álbum · {couple}</title>
+    <meta name="description" content={`Qué datos guarda el álbum de fotos de la boda de ${couple} y quién puede verlos.`} />
+  </head>
+  <body class="min-h-screen bg-paper text-ink">
+    <header class="border-b border-line">
+      <div class="mx-auto max-w-2xl px-5 py-4 flex items-center justify-between gap-4">
+        <a href="/" class="font-display italic text-xl text-ink">{couple}</a>
+        <a href="/" class="text-xs tracking-wider uppercase text-ink-soft hover:text-accent">← Volver a la web</a>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-2xl px-5 py-14 leading-relaxed">
+      <p class="section-eyebrow">Álbum de fotos</p>
+      <h1 class="font-display italic text-4xl mb-3">Privacidad</h1>
+      <p class="text-sm text-ink-soft mb-12">Última actualización: {updated}</p>
+
+      <div class="flex flex-col gap-10 text-ink-soft">
+        <section>
+          <h2 class="font-display italic text-2xl text-ink mb-3">Qué es el álbum</h2>
+          <p>
+            Es un espacio de esta web donde los invitados a la boda de {couple} pueden subir las fotos que hagan
+            durante el día, para que los novios las tengan todas. No es un servicio comercial ni se usa con ningún
+            otro fin.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display italic text-2xl text-ink mb-3">Qué datos guardamos</h2>
+          <ul class="list-disc pl-5 flex flex-col gap-2 text-[clamp(1.0625rem,0.9vw_+_0.85rem,1.25rem)] leading-[1.6]">
+            <li><strong class="text-ink">Tu nombre</strong>, tal como lo escribas al entrar, para que los novios sepan quién hizo cada foto.</li>
+            <li>
+              <strong class="text-ink">Un PIN de 4 cifras</strong> que eliges tú, para que puedas ver tus fotos desde otro móvil.
+              No lo guardamos tal cual, sino cifrado: nadie, ni siquiera los novios, puede leerlo.
+            </li>
+            <li><strong class="text-ink">Las fotos que subas</strong>, con la fecha y la hora de la subida.</li>
+            <li>
+              Una <strong class="text-ink">cookie</strong> en tu navegador que recuerda que ya has entrado, para no pedirte el
+              nombre cada vez. No usamos cookies de publicidad ni de analítica.
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 class="font-display italic text-2xl text-ink mb-3">Dónde se guardan</h2>
+          <p>
+            Las fotos se guardan en una cuenta de Google Drive creada para el álbum. El nombre, el PIN cifrado y la lista
+            de fotos se guardan en la base de datos de esta web (Neon), que está alojada en Vercel.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display italic text-2xl text-ink mb-3">Quién puede ver tus fotos</h2>
+          <ul class="list-disc pl-5 flex flex-col gap-2 text-[clamp(1.0625rem,0.9vw_+_0.85rem,1.25rem)] leading-[1.6]">
+            <li>Hasta que los novios liberen el álbum, solo las ves tú (y los novios).</li>
+            <li>Cuando los novios liberen el álbum, todos los invitados podrán ver todas las fotos.</li>
+            <li>Los novios pueden ver todas las fotos en cualquier momento.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 class="font-display italic text-2xl text-ink mb-3">Datos de Google</h2>
+          <p>
+            Los invitados no inician sesión con Google: solo escriben su nombre y su PIN. La web usa el permiso de Google
+            Drive únicamente sobre la cuenta del álbum, y con él solo puede ver los archivos que ella misma ha creado: las
+            fotos del álbum y sus carpetas. No accede a ningún otro archivo ni dato de esa cuenta, y no comparte esos datos
+            con nadie más que los novios.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display italic text-2xl text-ink mb-3">Borrar tus fotos o tus datos</h2>
+          <p>
+            Mientras el álbum no se haya liberado, puedes borrar tus propias fotos desde el álbum. Después, o si quieres que
+            borremos tu nombre y todas tus fotos, escribe a los novios desde la sección{" "}
+            <a href="/#contacto" class="text-accent underline underline-offset-2">Contacto</a> y lo harán.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display italic text-2xl text-ink mb-3">Cuánto tiempo</h2>
+          <p>
+            Las fotos se quedan en el álbum mientras los novios lo mantengan abierto. Cuando lo cierren, se borrarán de esta
+            web tu nombre y tu PIN, y las fotos quedarán solo en poder de los novios, como recuerdo de la boda.
+          </p>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
