@@ -1,20 +1,20 @@
 ---
 import LayoutPagina from "../layouts/LayoutPagina.astro";
+import AlbumApp from "../components/AlbumApp.tsx";
 import { getTexts } from "../lib/texts";
-import { getAlbumStatus } from "../lib/albumState";
+import { getAlbumConfig } from "../lib/albumState";
 
 // Álbum de fotos de los invitados. Es la página a la que llevan el botón y el
 // QR de la sección «Compartir recuerdos».
 //
-// De momento solo existe el estado «próximamente» (aún no hay cuenta de Drive
-// conectada). Los estados abierto y liberado llegarán con la subida de fotos;
-// mientras tanto, si alguno se diera, se muestra lo mismo.
-//
-// Se calcula en cada visita: el estado cambia desde el panel sin redesplegar.
+// Las fotos viven en un PocketBase aparte (ver lib/albumState.ts). Si no hay
+// URL o no responde, se enseña «Próximamente»; si responde, el álbum (entrar,
+// subir, ver). Se calcula en cada visita: si el Mac se apaga, la página vuelve
+// sola a «Próximamente», sin errores.
 export const prerender = false;
 
 const t = await getTexts(Astro.locals);
-const status = await getAlbumStatus(Astro.locals);
+const { status, pocketbaseUrl } = await getAlbumConfig(Astro.locals);
 
 const steps = [
   { title: "Entrad con vuestro nombre", text: "y un PIN de 4 cifras que elijáis. Con él podréis volver a entrar desde otro móvil." },
@@ -31,23 +31,31 @@ const steps = [
     <p class="section-eyebrow">{t.recuerdos.eyebrow}</p>
     <h1 class="section-title">{t.recuerdos.heading}</h1>
 
-    <p class="mt-6 text-xs tracking-[0.4em] uppercase text-accent">Próximamente</p>
-    <p class="mx-auto mt-8 max-w-[32rem] text-ink-soft">
-      El álbum abrirá muy pronto. Guardad este enlace o el código QR de la web: desde aquí podréis subir las fotos que
-      hagáis el día de la boda.
-    </p>
+    {
+      status === "proximamente" || !pocketbaseUrl ? (
+        <>
+          <p class="mt-6 text-xs tracking-[0.4em] uppercase text-accent">Próximamente</p>
+          <p class="mx-auto mt-8 max-w-[32rem] text-ink-soft">
+            El álbum abrirá muy pronto. Guardad este enlace o el código QR de la web: desde aquí podréis subir las fotos
+            que hagáis el día de la boda.
+          </p>
 
-    <ol class="mt-14 grid gap-5 text-left sm:grid-cols-3">
-      {
-        steps.map((step, index) => (
-          <li class="border border-line bg-surface p-6">
-            <p class="font-display italic text-3xl text-accent leading-none">{index + 1}</p>
-            <p class="mt-4 font-display italic text-xl text-ink leading-snug">{step.title}</p>
-            <p class="mt-2 text-sm leading-relaxed text-ink-soft">{step.text}</p>
-          </li>
-        ))
-      }
-    </ol>
+          <ol class="mt-14 grid gap-5 text-left sm:grid-cols-3">
+            {steps.map((step, index) => (
+              <li class="border border-line bg-surface p-6">
+                <p class="font-display italic text-3xl text-accent leading-none">{index + 1}</p>
+                <p class="mt-4 font-display italic text-xl text-ink leading-snug">{step.title}</p>
+                <p class="mt-2 text-sm leading-relaxed text-ink-soft">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </>
+      ) : (
+        <div class="mt-12 text-left">
+          <AlbumApp client:load pocketbaseUrl={pocketbaseUrl} liberadoInicial={status === "liberado"} />
+        </div>
+      )
+    }
 
     <div class="mt-14 flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
       <a href="/" class="button-outline">Volver a la web</a>

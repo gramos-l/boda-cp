@@ -1,5 +1,5 @@
-// Tests del estado del álbum (próximamente / abierto / liberado).
-// Ejecutar con: npm test
+// Tests del estado del álbum (próximamente / abierto / liberado) y de la URL
+// de PocketBase. Ejecutar con: npm test
 
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -12,20 +12,22 @@ before(async () => {
 });
 after(() => vite?.close());
 
-test("sin cuenta de Drive: próximamente, aunque el panel diga otra cosa", () => {
-  for (const storedState of [undefined, "", "abierto", "liberado"]) {
-    assert.equal(S.resolveAlbumStatus({ hasDriveAccount: false, storedState }), "proximamente", String(storedState));
-  }
+test("si PocketBase no responde: próximamente, diga lo que diga «liberado»", () => {
+  assert.equal(S.resolveAlbumStatus({ reachable: false, liberado: false }), "proximamente");
+  assert.equal(S.resolveAlbumStatus({ reachable: false, liberado: true }), "proximamente");
 });
 
-test("con cuenta: abierto hasta que los novios lo liberan", () => {
-  assert.equal(S.resolveAlbumStatus({ hasDriveAccount: true, storedState: undefined }), "abierto");
-  assert.equal(S.resolveAlbumStatus({ hasDriveAccount: true, storedState: "abierto" }), "abierto");
-  assert.equal(S.resolveAlbumStatus({ hasDriveAccount: true, storedState: "liberado" }), "liberado");
+test("si responde: abierto hasta que los novios lo liberan", () => {
+  assert.equal(S.resolveAlbumStatus({ reachable: true, liberado: false }), "abierto");
+  assert.equal(S.resolveAlbumStatus({ reachable: true, liberado: true }), "liberado");
 });
 
-test("un valor raro guardado no libera el álbum por error", () => {
-  for (const storedState of ["Liberado", "liberado ", "true", "1"]) {
-    assert.equal(S.resolveAlbumStatus({ hasDriveAccount: true, storedState }), "abierto", storedState);
+test("URL de PocketBase: solo https (o localhost) y sin barra final", () => {
+  assert.equal(S.cleanPocketbaseUrl("https://algo.trycloudflare.com/"), "https://algo.trycloudflare.com");
+  assert.equal(S.cleanPocketbaseUrl("  https://pb.example/ruta?x=1 "), "https://pb.example");
+  assert.equal(S.cleanPocketbaseUrl("http://127.0.0.1:8090"), "http://127.0.0.1:8090");
+  assert.equal(S.cleanPocketbaseUrl("http://localhost:8090"), "http://localhost:8090");
+  for (const bad of ["http://pb.example", "javascript:alert(1)", "no es una url", "", undefined, null]) {
+    assert.equal(S.cleanPocketbaseUrl(bad), null, String(bad));
   }
 });

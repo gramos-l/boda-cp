@@ -1,46 +1,68 @@
-import { getDb } from "./db";
 import { getSiteContent } from "./content";
 
-// En qué estado está el álbum de fotos:
+// En qué estado está el álbum de fotos. Las fotos y los invitados viven en un
+// servidor PocketBase aparte (el Mac de casa, expuesto con un túnel); esta web
+// solo sabe su URL y le pregunta.
 //
-//   proximamente → aún no hay ninguna cuenta de Drive conectada: no se puede
-//                  subir nada. La página explica cómo funcionará.
+//   proximamente → no hay URL de PocketBase, o no responde (Mac apagado, túnel
+//                  caído): la página explica cómo funcionará, sin errores.
 //   abierto      → los invitados suben fotos y cada uno ve (y puede borrar) solo
 //                  las suyas.
-//   liberado     → los novios pulsaron «Liberar fotos»: ya no se sube nada y
-//                  todos ven todas. Solo los novios pueden borrar.
-//
-// El paso de abierto a liberado lo guarda el panel en site_content.
+//   liberado     → los novios liberaron el álbum: ya no se sube nada y todos
+//                  ven todas. Lo marca el registro «ajustes» de PocketBase.
 
 export type AlbumStatus = "proximamente" | "abierto" | "liberado";
 
-export const ALBUM_STATE_KEY = "album:state";
-
-/** La decisión, sin base de datos ni entorno, para poder probarla. */
-export function resolveAlbumStatus(input: { hasDriveAccount: boolean; storedState: string | undefined }): AlbumStatus {
-  if (!input.hasDriveAccount) return "proximamente";
-  return input.storedState === "liberado" ? "liberado" : "abierto";
-}
-
 /**
- * ¿Hay alguna cuenta de Drive utilizable? Tiene que estar en la tabla Y tener
- * su permiso en GOOGLE_REFRESH_TOKEN_<id>. Si la tabla aún no existe (la
- * migración db/005_album.sql sin aplicar) o no hay base de datos, no hay cuenta.
+ * Clave de site_content con la URL pública de PocketBase. Va en la base de datos
+ * y no en una variable de entorno porque la URL del túnel de prueba cambia cada
+ * vez que se arranca, y una variable de Vercel obliga a redesplegar.
+ * POCKETBASE_URL (entorno) se usa si la clave está vacía.
  */
-async function hasDriveAccount(): Promise<boolean> {
-  const sql = getDb();
-  if (!sql) return false;
+export const POCKETBASE_URL_KEY = "album:pocketbase_url";
+
+/** Solo HTTPS (o http://localhost para desarrollo), sin barra final. Si no, null. */
+export function cleanPocketbaseUrl(raw: string | undefined | null): string | null {
+  if (!raw) return null;
+  let url: URL;
   try {
-    const rows = (await sql`select id from album_drive_accounts`) as Array<{ id: number }>;
-    // process.env y no import.meta.env: el nombre de la variable depende del id,
-    // y Vite solo sustituye import.meta.env.NOMBRE cuando el nombre es fijo.
-    return rows.some((row) => Boolean(process.env[`GOOGLE_REFRESH_TOKEN_${row.id}`]));
+    url = new URL(raw.trim());
   } catch {
-    return false;
+    return null;
   }
+  const isLocal = url.protocol === "http:" && (url.hostname === "localhost" || url.hostname === "127.0.0.1");
+  if (url.protocol !== "https:" && !isLocal) return null;
+  return url.origin;
 }
 
-export async function getAlbumStatus(locals: App.Locals): Promise<AlbumStatus> {
-  const [account, content] = await Promise.all([hasDriveAccount(), getSiteContent(locals)]);
-  return resolveAlbumStatus({ hasDriveAccount: account, storedState: content[ALBUM_STATE_KEY] });
+/** La decisión, sin red, para poder probarla. */
+export function resolveAlbumStatus(input: { reachable: boolean; liberado: boolean }): AlbumStatus {
+  if (!input.reachable) return "proximamente";
+  return input.liberado ? "liberado" : "abierto";
+}
+
+export interface AlbumConfig {
+  status: AlbumStatus;
+  pocketbaseUrl: string | null;
+}
+
+/** Cuánto se espera a PocketBase antes de dar el álbum por apagado. */
+const TIMEOUT_MS = 2500;
+
+export async function getAlbumConfig(locals: App.Locals): Promise<AlbumConfig> {
+  const content = await getSiteContent(locals);
+  const pocketbaseUrl = cleanPocketbaseUrl(content[POCKETBASE_URL_KEY] || process.env.POCKETBASE_URL);
+  if (!pocketbaseUrl) return { status: "proximamente", pocketbaseUrl: null };
+
+  try {
+    const response = await fetch(`${pocketbaseUrl}/api/collections/ajustes/records?perPage=1`, {
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!response.ok) return { status: "proximamente", pocketbaseUrl };
+    const body = (await response.json()) as { items?: Array<{ liberado?: unknown }> };
+    const liberado = body.items?.[0]?.liberado === true;
+    return { status: resolveAlbumStatus({ reachable: true, liberado }), pocketbaseUrl };
+  } catch {
+    return { status: "proximamente", pocketbaseUrl };
+  }
 }
