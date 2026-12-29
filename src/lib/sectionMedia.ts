@@ -36,6 +36,7 @@ export const SLOTS: SlotDef[] = [
   { id: "celebracion", label: "Celebración · acuarela", kind: "illustration", defaultImage: "asset:edificio-acuarela.png" },
   { id: "confirmar", label: "Confirmar asistencia · fondo", kind: "background", defaultImage: "asset:00446ea3-e2e2-4ba6-9ca6-e9c085ecf883.webp", noVeil: true },
   { id: "lista-bodas", label: "Lista de bodas · fondo", kind: "background", defaultImage: null },
+  { id: "recuerdos", label: "Compartir recuerdos · fondo", kind: "background", defaultImage: null },
   { id: "informacion", label: "Información útil · fondo", kind: "background", defaultImage: null },
   { id: "contacto", label: "Contacto · fondo", kind: "background", defaultImage: null },
 ];
