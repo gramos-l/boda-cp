@@ -1,13 +1,11 @@
 ---
-import "../styles/global.css";
+import LayoutPagina from "../layouts/LayoutPagina.astro";
 import { getTexts } from "../lib/texts";
 
 // Política de privacidad del álbum de fotos. Google la exige para publicar la
 // app que sube las fotos a Drive, y además el álbum guarda nombres y fotos de
-// los invitados, que son datos personales (RGPD).
-//
-// No usa LayoutBoda: el menú enlaza a anclas de la portada (#ceremonia...),
-// que aquí no existen. Lee los nombres de los novios del panel de Textos.
+// los invitados, que son datos personales (RGPD). Lee los nombres de los novios
+// del panel de Textos.
 export const prerender = false;
 
 const t = await getTexts(Astro.locals);
@@ -15,25 +13,11 @@ const couple = t.hero.couple;
 const updated = "29 de diciembre de 2026";
 ---
 
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Privacidad del álbum · {couple}</title>
-    <meta name="description" content={`Qué datos guarda el álbum de fotos de la boda de ${couple} y quién puede verlos.`} />
-  </head>
-  <body class="min-h-screen bg-paper text-ink">
-    <header class="border-b border-line">
-      <div class="mx-auto max-w-2xl px-5 py-4 flex items-center justify-between gap-4">
-        <a href="/" class="font-display italic text-xl text-ink">{couple}</a>
-        <a href="/" class="text-xs tracking-wider uppercase text-ink-soft hover:text-accent">← Volver a la web</a>
-      </div>
-    </header>
-
-    <main class="mx-auto max-w-2xl px-5 py-14 leading-relaxed">
+<LayoutPagina
+  title="Privacidad del álbum"
+  description={`Qué datos guarda el álbum de fotos de la boda de ${couple} y quién puede verlos.`}
+>
+    <div class="mx-auto max-w-2xl px-5 py-14 leading-relaxed">
       <p class="section-eyebrow">Álbum de fotos</p>
       <h1 class="font-display italic text-4xl mb-3">Privacidad</h1>
       <p class="text-sm text-ink-soft mb-12">Última actualización: {updated}</p>
@@ -108,6 +92,5 @@ const updated = "29 de diciembre de 2026";
           </p>
         </section>
       </div>
-    </main>
-  </body>
-</html>
+    </div>
+</LayoutPagina>

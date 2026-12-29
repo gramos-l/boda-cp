@@ -1,0 +1,49 @@
+---
+import "../styles/global.css";
+import { getTexts } from "../lib/texts";
+import { getMedia, mediaCss } from "../lib/sectionMedia";
+import { getTextStyles, textStyleCss } from "../lib/textStyle";
+
+// Layout de las páginas sueltas (/album, /privacidad). No usa LayoutBoda porque
+// su menú enlaza a anclas de la portada (#ceremonia...), que aquí no existen:
+// lleva una cabecera sencilla con los nombres y «Volver a la web». Sí aplica,
+// igual que LayoutBoda, los colores del tema que se eligen en el panel.
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const t = await getTexts(Astro.locals);
+const couple = t.hero.couple;
+const customCss = [mediaCss(await getMedia(Astro.locals)), textStyleCss(await getTextStyles(Astro.locals))]
+  .filter(Boolean)
+  .join("\n");
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+    <title>{title} · {couple}</title>
+    <meta name="description" content={description} />
+    <style is:inline set:html={customCss}></style>
+  </head>
+  <body class="min-h-screen flex flex-col bg-paper text-ink">
+    <header class="border-b border-line">
+      <div class="mx-auto max-w-2xl px-5 py-4 flex items-center justify-between gap-4">
+        <a href="/" class="font-display italic text-xl text-ink">{couple}</a>
+        <a href="/" class="text-xs tracking-wider uppercase text-ink-soft hover:text-accent">← Volver a la web</a>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <slot />
+    </main>
+  </body>
+</html>
