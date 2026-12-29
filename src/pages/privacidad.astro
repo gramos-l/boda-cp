@@ -2,8 +2,7 @@
 import LayoutPagina from "../layouts/LayoutPagina.astro";
 import { getTexts } from "../lib/texts";
 
-// Política de privacidad del álbum de fotos. Google la exige para publicar la
-// app que sube las fotos a Drive, y además el álbum guarda nombres y fotos de
+// Política de privacidad del álbum de fotos. El álbum guarda nombres y fotos de
 // los invitados, que son datos personales (RGPD). Lee los nombres de los novios
 // del panel de Textos.
 export const prerender = false;
@@ -42,8 +41,8 @@ const updated = "29 de diciembre de 2026";
             </li>
             <li><strong class="text-ink">Las fotos que subas</strong>, con la fecha y la hora de la subida.</li>
             <li>
-              Una <strong class="text-ink">cookie</strong> en tu navegador que recuerda que ya has entrado, para no pedirte el
-              nombre cada vez. No usamos cookies de publicidad ni de analítica.
+              Tu <strong class="text-ink">sesión</strong>, guardada en tu propio navegador, para no pedirte el nombre cada
+              vez. No usamos cookies de publicidad ni de analítica.
             </li>
           </ul>
         </section>
@@ -51,8 +50,8 @@ const updated = "29 de diciembre de 2026";
         <section>
           <h2 class="font-display italic text-2xl text-ink mb-3">Dónde se guardan</h2>
           <p>
-            Las fotos se guardan en una cuenta de Google Drive creada para el álbum. El nombre, el PIN cifrado y la lista
-            de fotos se guardan en la base de datos de esta web (Neon), que está alojada en Vercel.
+            Las fotos, tu nombre y tu PIN cifrado se guardan en un servidor propio de los novios, no en ningún servicio de
+            fotos de terceros. Las fotos viajan cifradas (HTTPS) desde tu móvil hasta ese servidor.
           </p>
         </section>
 
@@ -65,15 +64,6 @@ const updated = "29 de diciembre de 2026";
           </ul>
         </section>
 
-        <section>
-          <h2 class="font-display italic text-2xl text-ink mb-3">Datos de Google</h2>
-          <p>
-            Los invitados no inician sesión con Google: solo escriben su nombre y su PIN. La web usa el permiso de Google
-            Drive únicamente sobre la cuenta del álbum, y con él solo puede ver los archivos que ella misma ha creado: las
-            fotos del álbum y sus carpetas. No accede a ningún otro archivo ni dato de esa cuenta, y no comparte esos datos
-            con nadie más que los novios.
-          </p>
-        </section>
 
         <section>
           <h2 class="font-display italic text-2xl text-ink mb-3">Borrar tus fotos o tus datos</h2>
