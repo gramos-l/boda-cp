@@ -1,0 +1,180 @@
+---
+import LayoutAdmin from "../../layouts/LayoutAdmin.astro";
+import { getAlbumConfig } from "../../lib/albumState";
+import { credencialesAdmin, resumenAlbum, tokenArchivosAdmin, urlArchivoAdmin, type FotoAdmin } from "../../lib/albumAdmin";
+
+// Álbum de fotos para los novios: todas las fotos con su autor, filtro por
+// invitado, borrar cualquiera y liberar el álbum. Lo hace el servidor de la web
+// como superusuario de PocketBase (ver lib/albumAdmin.ts).
+export const prerender = false;
+
+const { status, pocketbaseUrl } = await getAlbumConfig(Astro.locals);
+const configurado = credencialesAdmin() !== null;
+
+let fotos: FotoAdmin[] = [];
+let totalInvitados = 0;
+let liberado = status === "liberado";
+let fileToken = "";
+let fallo = false;
+
+if (pocketbaseUrl && configurado && status !== "proximamente") {
+  try {
+    const resumen = await resumenAlbum(pocketbaseUrl);
+    fotos = resumen.fotos;
+    totalInvitados = resumen.totalInvitados;
+    liberado = resumen.liberado;
+    fileToken = await tokenArchivosAdmin(pocketbaseUrl);
+  } catch (error) {
+    console.error("admin álbum:", error);
+    fallo = true;
+  }
+}
+
+const autorElegido = Astro.url.searchParams.get("autor");
+const porAutor = [...fotos.reduce((m, f) => m.set(f.autor, (m.get(f.autor) ?? 0) + 1), new Map<string, number>())].sort(
+  (a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "es"),
+);
+const visibles = autorElegido ? fotos.filter((f) => f.autor === autorElegido) : fotos;
+
+const ok = Astro.url.searchParams.get("ok");
+const error = Astro.url.searchParams.get("error");
+const okMessages: Record<string, string> = {
+  liberado: "Álbum liberado: los invitados ya ven todas las fotos y no pueden subir más.",
+  cerrado: "Álbum cerrado otra vez: cada invitado vuelve a ver solo las suyas y puede subir.",
+  borrada: "Foto borrada.",
+};
+const errorMessages: Record<string, string> = {
+  confirm: "No se ha liberado: hay que escribir LIBERAR exactamente.",
+  servidor: "El servidor del álbum no ha respondido. Inténtalo de nuevo en un momento.",
+  sinservidor: "El servidor del álbum no está conectado.",
+};
+
+const fotosTexto = (n: number) => `${n} ${n === 1 ? "foto" : "fotos"}`;
+const fecha = (iso: string) =>
+  new Date(iso.replace(" ", "T")).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Madrid" });
+const archivo = (foto: FotoAdmin, campo: "vista" | "original") =>
+  `/api/admin/album-archivo?id=${foto.id}&campo=${campo}`;
+---
+
+<LayoutAdmin title="Álbum">
+  {ok && okMessages[ok] && <p class="border border-accent text-accent text-sm px-4 py-3 mb-8" role="status">{okMessages[ok]}</p>}
+  {error && errorMessages[error] && <p class="border border-accent text-accent text-sm px-4 py-3 mb-8" role="alert">{errorMessages[error]}</p>}
+
+  {
+    !pocketbaseUrl || status === "proximamente" ? (
+      <p class="border border-line bg-surface text-ink-soft text-sm px-4 py-3">
+        El servidor del álbum no está encendido o no responde, así que la página del álbum muestra «Próximamente». Cuando
+        se encienda, aquí aparecerán las fotos.
+      </p>
+    ) : !configurado ? (
+      <p class="border border-line bg-surface text-ink-soft text-sm px-4 py-3">
+        Faltan las credenciales del álbum en la configuración de la web (POCKETBASE_ADMIN_EMAIL y POCKETBASE_ADMIN_PASSWORD).
+      </p>
+    ) : fallo ? (
+      <p class="border border-accent text-accent text-sm px-4 py-3">No se ha podido leer el álbum. Recarga la página en un momento.</p>
+    ) : (
+      <>
+        <section class="border border-line bg-surface p-5 mb-10">
+          <p class="text-[10px] tracking-wider uppercase text-ink-soft mb-2">Estado</p>
+          <p class="text-ink mb-1">
+            {liberado ? "Liberado: todos ven todas las fotos y ya no se puede subir." : "Abierto: cada invitado sube y ve solo las suyas."}
+          </p>
+          <p class="text-sm text-ink-soft mb-5">
+            {fotosTexto(fotos.length)} · {totalInvitados} {totalInvitados === 1 ? "invitado registrado" : "invitados registrados"}
+          </p>
+
+          {
+            liberado ? (
+              <form method="post" action="/api/admin/album" data-confirm="¿Volver a cerrar el álbum? Cada invitado volverá a ver solo las suyas.">
+                <input type="hidden" name="accion" value="cerrar" />
+                <button class="border border-line text-ink-soft uppercase text-xs tracking-wider px-5 py-2.5 hover:border-accent hover:text-accent">
+                  Volver a cerrar
+                </button>
+              </form>
+            ) : (
+              <form
+                method="post"
+                action="/api/admin/album"
+                class="flex flex-wrap items-end gap-3"
+                data-confirm="¿Liberar el álbum? Todos los invitados verán todas las fotos y ya no podrán subir ni borrar."
+              >
+                <input type="hidden" name="accion" value="liberar" />
+                <label class="flex flex-col gap-1 text-xs text-ink-soft">
+                  Escribe LIBERAR para confirmar
+                  <input name="confirm" required autocomplete="off" autocapitalize="characters" class="border border-line bg-paper px-3 py-2 text-ink" />
+                </label>
+                <button class="border border-accent text-accent uppercase text-xs tracking-wider px-5 py-2.5 hover:bg-accent hover:text-surface transition-colors">
+                  Liberar fotos
+                </button>
+              </form>
+            )
+          }
+        </section>
+
+        {
+          porAutor.length > 0 && (
+            <nav class="flex flex-wrap gap-2 mb-6 text-xs" aria-label="Filtrar por invitado">
+              <a href="/admin/album" class={`border px-3 py-1.5 ${!autorElegido ? "border-accent text-accent" : "border-line text-ink-soft hover:text-accent"}`}>
+                Todos ({fotos.length})
+              </a>
+              {porAutor.map(([autor, n]) => (
+                <a
+                  href={`/admin/album?autor=${encodeURIComponent(autor)}`}
+                  class={`border px-3 py-1.5 ${autorElegido === autor ? "border-accent text-accent" : "border-line text-ink-soft hover:text-accent"}`}
+                >
+                  {autor} ({n})
+                </a>
+              ))}
+            </nav>
+          )
+        }
+
+        {
+          visibles.length === 0 ? (
+            <p class="text-ink-soft">Todavía no hay fotos.</p>
+          ) : (
+            <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              {visibles.map((foto) => (
+                <li class="border border-line bg-surface">
+                  <a href={archivo(foto, "vista")} target="_blank" rel="noopener" class="block">
+                    <img
+                      src={urlArchivoAdmin(pocketbaseUrl, foto, "miniatura", fileToken)}
+                      alt={`Foto de ${foto.autor}`}
+                      class="aspect-square w-full object-cover bg-line"
+                    />
+                  </a>
+                  <div class="p-2 text-xs">
+                    <p class="truncate text-ink">{foto.autor}</p>
+                    <p class="text-ink-soft tabular-nums">{fecha(foto.created)}</p>
+                    <div class="mt-2 flex items-center justify-between gap-2">
+                      <a href={archivo(foto, "original")} class="underline underline-offset-2 text-ink-soft hover:text-accent">
+                        Original
+                      </a>
+                      <form method="post" action="/api/admin/album" data-confirm={`¿Borrar esta foto de ${foto.autor}? No se puede deshacer.`}>
+                        <input type="hidden" name="accion" value="borrar" />
+                        <input type="hidden" name="id" value={foto.id} />
+                        <button class="underline underline-offset-2 text-ink-soft hover:text-accent">Borrar</button>
+                      </form>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+        <p class="mt-6 text-xs text-ink-soft">
+          Las miniaturas caducan a los pocos minutos por seguridad: si dejas la página abierta y dejan de verse, recárgala.
+        </p>
+      </>
+    )
+  }
+</LayoutAdmin>
+
+<script>
+  // Segunda confirmación antes de liberar, cerrar o borrar.
+  document.querySelectorAll<HTMLFormElement>("form[data-confirm]").forEach((form) => {
+    form.addEventListener("submit", (event) => {
+      if (!window.confirm(form.dataset.confirm ?? "¿Seguro?")) event.preventDefault();
+    });
+  });
+</script>
