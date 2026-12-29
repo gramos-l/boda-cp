@@ -8,6 +8,7 @@ export const content = {
     ceremonia: "Ceremonia",
     celebracion: "Celebración",
     listaBodas: "Lista de bodas",
+    recuerdos: "Recuerdos",
     confirmar: "Confirmar",
     informacion: "Información",
     contacto: "Contacto",
@@ -50,6 +51,14 @@ export const content = {
     iban: "ESXX XXXX XXXX XXXX XXXX XXXX",
     copy: "Copiar IBAN",
     copied: "Copiado",
+  },
+  recuerdos: {
+    eyebrow: "Compartir recuerdos",
+    heading: "Nuestro álbum",
+    body: "Queremos ver la boda a través de vuestros ojos. Entrad en el álbum con vuestro nombre y un PIN de 4 cifras, y subid las fotos desde la galería del móvil o haced una al momento con la cámara. Hasta que liberemos el álbum, cada uno verá solo las suyas; después, podréis verlas todas.",
+    qrHint: "Escanead el código con la cámara del móvil",
+    qrAlt: "Código QR que abre el álbum de fotos",
+    cta: "Ir al álbum",
   },
   confirmar: {
     eyebrow: "RSVP",

@@ -1,0 +1,55 @@
+---
+import FondoSeccion from "../FondoSeccion.astro";
+import { getSlot } from "../../lib/sectionMedia";
+import { getTexts } from "../../lib/texts";
+import { ALBUM_PATH, albumUrl, qrSvg } from "../../lib/recuerdos";
+
+const t = await getTexts(Astro.locals);
+const { settings, image } = await getSlot(Astro.locals, "recuerdos");
+// El QR lleva la URL completa del dominio en el que se está viendo la web.
+const qr = await qrSvg(albumUrl(Astro.url.origin));
+---
+
+<section id="recuerdos" class:list={["py-28 bg-paper", { "parallax-section": image }]}>
+  <FondoSeccion image={image} opacity={settings.opacity} />
+  <div class:list={["mx-auto max-w-[46rem] px-6 text-center", { "parallax-content": image }]} data-reveal="text">
+    <p class="section-eyebrow">{t.recuerdos.eyebrow}</p>
+    <h2 class="section-title">{t.recuerdos.heading}</h2>
+    <p class="mx-auto mt-8 max-w-[34rem] text-ink-soft">{t.recuerdos.body}</p>
+
+    <figure class="album-qr">
+      <div class="album-qr-code" role="img" aria-label={t.recuerdos.qrAlt} set:html={qr} />
+      <figcaption class="album-qr-hint">{t.recuerdos.qrHint}</figcaption>
+    </figure>
+
+    <a href={ALBUM_PATH} class="button-outline mt-10">{t.recuerdos.cta}</a>
+  </div>
+</section>
+
+<style>
+  .album-qr {
+    margin: 3rem auto 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .album-qr-code {
+    width: 11rem;
+    padding: 0.5rem;
+    background: #fffdf9;
+    border: 1px solid var(--color-line);
+  }
+
+  .album-qr-code :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .album-qr-hint {
+    font-size: 0.8rem;
+    color: var(--color-ink-soft);
+  }
+</style>

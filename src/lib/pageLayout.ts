@@ -46,6 +46,7 @@ export const BUILTIN_LABELS: Record<string, string> = {
   celebracion: "Celebración",
   confirmar: "Confirmar asistencia",
   "lista-bodas": "Lista de bodas",
+  recuerdos: "Compartir recuerdos",
   informacion: "Información útil",
   contacto: "Contacto",
 };
