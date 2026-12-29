@@ -19,7 +19,7 @@ test("por defecto: botón al formulario y Confirmar no se repite como enlace", (
   assert.equal(L.MENU_BUTTON_ID, "confirmar");
   assert.equal(showButton, true);
   assert.ok(!ids(links).includes("confirmar"));
-  assert.deepEqual(ids(links), ["ceremonia", "celebracion", "lista-bodas", "informacion", "contacto"]);
+  assert.deepEqual(ids(links), ["ceremonia", "celebracion", "lista-bodas", "recuerdos", "informacion", "contacto"]);
 });
 
 test("Confirmar oculta o fuera del menú: no hay botón", () => {
