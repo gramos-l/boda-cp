@@ -1,6 +1,6 @@
 ---
 import LayoutAdmin from "../../layouts/LayoutAdmin.astro";
-import { getAlbumConfig } from "../../lib/albumState";
+import { formatOpeningDate, getAlbumConfig, isOpenNow, type AlbumModo } from "../../lib/albumState";
 import { credencialesAdmin, resumenAlbum, tokenArchivosAdmin, urlArchivoAdmin, type FotoAdmin } from "../../lib/albumAdmin";
 
 // Álbum de fotos para los novios: todas las fotos con su autor, filtro por
@@ -8,7 +8,14 @@ import { credencialesAdmin, resumenAlbum, tokenArchivosAdmin, urlArchivoAdmin, t
 // como superusuario de PocketBase (ver lib/albumAdmin.ts).
 export const prerender = false;
 
-const { status, pocketbaseUrl } = await getAlbumConfig(Astro.locals);
+const { status, pocketbaseUrl, modo, opensAt } = await getAlbumConfig(Astro.locals, { ignorarCierre: true });
+const fechaApertura = formatOpeningDate(opensAt);
+const abiertoParaInvitados = isOpenNow({ modo, now: new Date(), opensAt });
+const modos: Array<{ valor: AlbumModo; titulo: string; texto: string }> = [
+  { valor: "auto", titulo: "Automático", texto: `Cerrado hasta el ${fechaApertura}; ese día abre solo a las 00:00.` },
+  { valor: "abierto", titulo: "Abierto ya", texto: "Los invitados pueden entrar y subir fotos desde ahora (pruebas, ensayo)." },
+  { valor: "cerrado", titulo: "Cerrado", texto: "Nadie puede entrar, sea el día que sea. Se ve la página de aviso." },
+];
 const configurado = credencialesAdmin() !== null;
 
 let fotos: FotoAdmin[] = [];
@@ -42,6 +49,9 @@ const okMessages: Record<string, string> = {
   liberado: "Álbum liberado: los invitados ya ven todas las fotos y no pueden subir más.",
   cerrado: "Álbum cerrado otra vez: cada invitado vuelve a ver solo las suyas y puede subir.",
   borrada: "Foto borrada.",
+  "modo-auto": "Apertura automática: el álbum abrirá solo el día de la boda.",
+  "modo-abierto": "Álbum abierto para los invitados.",
+  "modo-cerrado": "Álbum cerrado para los invitados.",
 };
 const errorMessages: Record<string, string> = {
   confirm: "No se ha liberado: hay que escribir LIBERAR exactamente.",
@@ -60,11 +70,38 @@ const archivo = (foto: FotoAdmin, campo: "vista" | "original") =>
   {ok && okMessages[ok] && <p class="border border-accent text-accent text-sm px-4 py-3 mb-8" role="status">{okMessages[ok]}</p>}
   {error && errorMessages[error] && <p class="border border-accent text-accent text-sm px-4 py-3 mb-8" role="alert">{errorMessages[error]}</p>}
 
+
+  <section class="border border-line bg-surface p-5 mb-10">
+    <p class="text-[10px] tracking-wider uppercase text-ink-soft mb-2">Apertura para los invitados</p>
+    <p class="text-ink mb-4">
+      {abiertoParaInvitados ? "Ahora mismo el álbum está abierto para los invitados." : "Ahora mismo los invitados ven la página de aviso: el álbum está cerrado."}
+    </p>
+    <div class="grid gap-3 sm:grid-cols-3">
+      {
+        modos.map((m) => (
+          <form method="post" action="/api/admin/album">
+            <input type="hidden" name="accion" value="modo" />
+            <input type="hidden" name="valor" value={m.valor} />
+            <button
+              class={`h-full w-full border p-4 text-left transition-colors ${modo === m.valor ? "border-accent bg-paper" : "border-line hover:border-accent"}`}
+              aria-pressed={modo === m.valor}
+            >
+              <span class={`block text-xs tracking-wider uppercase ${modo === m.valor ? "text-accent" : "text-ink"}`}>
+                {modo === m.valor ? "✓ " : ""}{m.titulo}
+              </span>
+              <span class="mt-1 block text-xs text-ink-soft">{m.texto}</span>
+            </button>
+          </form>
+        ))
+      }
+    </div>
+  </section>
+
   {
     !pocketbaseUrl || status === "proximamente" ? (
       <p class="border border-line bg-surface text-ink-soft text-sm px-4 py-3">
-        El servidor del álbum no está encendido o no responde, así que la página del álbum muestra «Próximamente». Cuando
-        se encienda, aquí aparecerán las fotos.
+        El servidor del álbum (el Mac) no está encendido o no responde. Para encenderlo, abre «Encender álbum» en el
+        Escritorio del Mac. Cuando responda, aquí aparecerán las fotos.
       </p>
     ) : !configurado ? (
       <p class="border border-line bg-surface text-ink-soft text-sm px-4 py-3">

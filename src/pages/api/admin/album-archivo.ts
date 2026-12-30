@@ -11,7 +11,7 @@ export const prerender = false;
 export const GET: APIRoute = async ({ url, redirect, locals }) => {
   const id = url.searchParams.get("id") ?? "";
   const campo = url.searchParams.get("campo") === "original" ? "original" : "vista";
-  const { pocketbaseUrl } = await getAlbumConfig(locals);
+  const { pocketbaseUrl } = await getAlbumConfig(locals, { ignorarCierre: true });
   if (!pocketbaseUrl) return new Response("El servidor del álbum no responde.", { status: 503 });
   try {
     const [foto, token] = await Promise.all([fotoAdmin(pocketbaseUrl, id), tokenArchivosAdmin(pocketbaseUrl)]);
