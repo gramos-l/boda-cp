@@ -2,45 +2,80 @@
 import LayoutPagina from "../layouts/LayoutPagina.astro";
 import AlbumApp from "../components/AlbumApp.tsx";
 import { getTexts } from "../lib/texts";
-import { getAlbumConfig } from "../lib/albumState";
+import { formatOpeningDate, getAlbumConfig } from "../lib/albumState";
 
 // Álbum de fotos de los invitados. Es la página a la que llevan el botón y el
 // QR de la sección «Compartir recuerdos».
 //
-// Las fotos viven en un PocketBase aparte (ver lib/albumState.ts). Si no hay
-// URL o no responde, se enseña «Próximamente»; si responde, el álbum (entrar,
-// subir, ver). Se calcula en cada visita: si el Mac se apaga, la página vuelve
-// sola a «Próximamente», sin errores.
+// Estados (ver lib/albumState.ts):
+// - cerrado: hasta el día de la boda (o si los novios lo cierran desde el
+//   panel). Explica cuándo abre y cómo funcionará. No depende de PocketBase.
+// - proximamente: debería estar abierto pero el servidor no responde.
+// - abierto / liberado: el álbum (entrar, subir, ver).
+// Se calcula en cada visita: el interruptor del panel cambia sin redesplegar.
 export const prerender = false;
 
 const t = await getTexts(Astro.locals);
-const { status, pocketbaseUrl } = await getAlbumConfig(Astro.locals);
+const { status, pocketbaseUrl, opensAt } = await getAlbumConfig(Astro.locals);
+const fecha = formatOpeningDate(opensAt);
 
 const steps = [
-  { title: "Entrad con vuestro nombre", text: "y un PIN de 4 cifras que elijáis. Con él podréis volver a entrar desde otro móvil." },
-  { title: "Subid vuestras fotos", text: "desde la galería del móvil o haciendo una al momento con la cámara, a su tamaño original." },
-  { title: "Esperad al revelado", text: "hasta que liberemos el álbum, cada uno verá solo las suyas. Después, podréis verlas todas." },
+  {
+    title: "Entrad con vuestro nombre",
+    text: "y un PIN de 4 cifras que elijáis. Con él podréis volver a entrar desde otro móvil.",
+  },
+  {
+    title: "Subid vuestras fotos",
+    text: "desde la galería del móvil o haciendo una al momento, a su tamaño original.",
+  },
+  {
+    title: "Hasta que liberemos el álbum para todos",
+    text: "solo veréis las vuestras, y podréis borrarlas si os arrepentís.",
+  },
+  {
+    title: "Después liberaremos el álbum",
+    text: "veréis las fotos de todos, con el nombre de quien las hizo, y podréis descargar los originales. Desde ese momento ya no se podrán subir ni borrar fotos.",
+  },
 ];
+const showApp = (status === "abierto" || status === "liberado") && pocketbaseUrl;
 ---
 
 <LayoutPagina
   title={t.recuerdos.heading}
   description={`Álbum de fotos de la boda de ${t.hero.couple}: subid las fotos que hagáis durante el día.`}
 >
-  <section class="mx-auto max-w-2xl px-5 py-20 text-center" data-album-status={status}>
+  <section class="mx-auto max-w-3xl px-5 py-20 text-center" data-album-status={status}>
     <p class="section-eyebrow">{t.recuerdos.eyebrow}</p>
     <h1 class="section-title">{t.recuerdos.heading}</h1>
 
     {
-      status === "proximamente" || !pocketbaseUrl ? (
+      showApp ? (
+        <div class="mx-auto mt-12 max-w-2xl text-left">
+          <AlbumApp client:load pocketbaseUrl={pocketbaseUrl} liberadoInicial={status === "liberado"} />
+        </div>
+      ) : (
         <>
-          <p class="mt-6 text-xs tracking-[0.4em] uppercase text-accent">Próximamente</p>
-          <p class="mx-auto mt-8 max-w-[32rem] text-ink-soft">
-            El álbum abrirá muy pronto. Guardad este enlace o el código QR de la web: desde aquí podréis subir las fotos
-            que hagáis el día de la boda.
-          </p>
+          {status === "cerrado" ? (
+            <>
+              <p class="mt-6 text-xs tracking-[0.4em] uppercase text-accent">
+                Se abre el {fecha}, el día de la boda
+              </p>
+              <p class="mx-auto mt-8 max-w-[34rem] text-ink-soft">
+                Ese día, desde este mismo enlace o escaneando el código QR de la web, podréis subir las fotos que hagáis.
+                No hace falta descargar ninguna aplicación ni crear una cuenta.
+              </p>
+            </>
+          ) : (
+            <>
+              <p class="mt-6 text-xs tracking-[0.4em] uppercase text-accent">Volvemos enseguida</p>
+              <p class="mx-auto mt-8 max-w-[34rem] text-ink-soft">
+                Ahora mismo no podemos conectar con el álbum. Intentadlo de nuevo en unos minutos: vuestras fotos están a salvo.
+              </p>
+            </>
+          )}
 
-          <ol class="mt-14 grid gap-5 text-left sm:grid-cols-3">
+          <h2 class="mt-14 font-display italic text-2xl text-ink">Cómo funcionará</h2>
+          <ol class="mt-6 grid gap-5 text-left sm:grid-cols-2">
             {steps.map((step, index) => (
               <li class="border border-line bg-surface p-6">
                 <p class="font-display italic text-3xl text-accent leading-none">{index + 1}</p>
@@ -50,10 +85,6 @@ const steps = [
             ))}
           </ol>
         </>
-      ) : (
-        <div class="mt-12 text-left">
-          <AlbumApp client:load pocketbaseUrl={pocketbaseUrl} liberadoInicial={status === "liberado"} />
-        </div>
       )
     }
 
